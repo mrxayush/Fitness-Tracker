@@ -41,44 +41,60 @@ export default function ProfilePage() {
   };
 
   return (
-    <div style={{ padding: '2rem 0' }}>
+    <div style={{ padding: '2.5rem 0' }}>
       <div style={{ marginBottom: '2rem' }}>
-        <h1 style={{ fontSize: '2rem', color: '#fff' }}>
-          User Profile & Health Metrics
+        <span style={{
+          fontSize: '0.725rem',
+          fontWeight: '800',
+          letterSpacing: '0.08em',
+          color: 'var(--accent-volt)',
+          textTransform: 'uppercase',
+        }}>
+          Athlete Specifications
+        </span>
+        <h1 style={{
+          fontFamily: 'var(--font-display)',
+          fontSize: '2.4rem',
+          fontWeight: '800',
+          color: '#fff',
+          marginTop: '0.2rem',
+        }}>
+          PROFILE & BIOMETRICS
         </h1>
-        <p style={{ color: 'var(--text-dim)', fontSize: '0.9rem' }}>
-          Manage your account credentials and biometric calibration
+        <p style={{ color: 'var(--text-dim)', fontSize: '0.925rem' }}>
+          Calibrate height, weight, and biometric parameters for precision caloric modeling
         </p>
       </div>
 
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)',
-        gap: '1.75rem',
+        gap: '2rem',
       }} className="profile-grid">
-        {/* Left Column: Editable Form */}
+        {/* Left Column: Form */}
         <div className="glass-panel" style={{ padding: '2rem' }}>
-          <h3 style={{ fontSize: '1.25rem', color: '#fff', marginBottom: '1.25rem' }}>
-            Biometric Profile
+          <h3 style={{ fontSize: '1.3rem', color: '#fff', marginBottom: '1.25rem' }}>
+            Biometric Calibration
           </h3>
 
           {saveSuccess && (
             <div style={{
-              background: 'rgba(16, 185, 129, 0.15)',
-              border: '1px solid rgba(16, 185, 129, 0.3)',
-              color: '#6ee7b7',
+              background: 'rgba(212, 255, 0, 0.12)',
+              border: '1px solid var(--accent-volt-border)',
+              color: 'var(--accent-volt)',
               padding: '0.75rem 1rem',
               borderRadius: 'var(--radius-sm)',
               fontSize: '0.85rem',
+              fontWeight: '600',
               marginBottom: '1.25rem',
             }}>
-              ✓ Profile and BMI metrics updated successfully!
+              ✓ Biometric metrics and BMI re-calibrated successfully!
             </div>
           )}
 
           <form onSubmit={handleSubmit}>
             <div className="form-group">
-              <label className="form-label">Full Name</label>
+              <label className="form-label">Athlete Full Name</label>
               <input
                 type="text"
                 name="name"
@@ -90,20 +106,20 @@ export default function ProfilePage() {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Registered Email</label>
+              <label className="form-label">Registered Identifier (Email)</label>
               <input
                 type="email"
                 disabled
                 className="form-input"
                 value={user?.email || ''}
-                style={{ opacity: 0.65, cursor: 'not-allowed' }}
+                style={{ opacity: 0.6, cursor: 'not-allowed' }}
               />
-              <span style={{ fontSize: '0.725rem', color: 'var(--text-dim)', marginTop: '0.2rem' }}>
-                Email identifier is immutable in accordance with JWT security token claims.
+              <span style={{ fontSize: '0.725rem', color: 'var(--text-dim)', marginTop: '0.25rem' }}>
+                Bound directly to your JWT bearer credential claim.
               </span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.85rem' }}>
               <div className="form-group">
                 <label className="form-label">Age</label>
                 <input
@@ -147,15 +163,15 @@ export default function ProfilePage() {
             </div>
 
             <div className="form-group" style={{ marginBottom: '1.75rem' }}>
-              <label className="form-label">Gender</label>
+              <label className="form-label">Biological Gender Calibration</label>
               <select
                 name="gender"
                 className="form-select"
                 value={formData.gender}
                 onChange={handleChange}
               >
-                <option value="MALE">Male</option>
-                <option value="FEMALE">Female</option>
+                <option value="MALE">Male (BMR calibrated)</option>
+                <option value="FEMALE">Female (BMR calibrated)</option>
                 <option value="OTHER">Other / Non-binary</option>
               </select>
             </div>
@@ -163,38 +179,38 @@ export default function ProfilePage() {
             <button
               type="submit"
               disabled={loading}
-              className="btn btn-primary"
+              className="btn btn-volt"
             >
-              {loading ? 'Saving...' : 'Update Biometrics'}
+              {loading ? 'Calibrating...' : 'Update Athlete Biometrics'}
             </button>
           </form>
         </div>
 
-        {/* Right Column: BMI Gauge & Account Card */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+        {/* Right Column: BMI Gauge & Account Status */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
           <BmiGauge user={{ ...user, height: formData.height, weight: formData.weight }} />
 
-          {/* Account Security & Role Info */}
+          {/* Account Security & Environment */}
           <div className="glass-panel" style={{ padding: '1.5rem' }}>
-            <h4 style={{ fontSize: '1rem', color: '#fff', marginBottom: '0.75rem' }}>
-              Security & Environment
+            <h4 style={{ fontSize: '1rem', color: '#fff', marginBottom: '0.85rem' }}>
+              Security & Engine Environment
             </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', fontSize: '0.85rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Security Role:</span>
-                <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.2)', color: '#818cf8' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.85rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ color: 'var(--text-muted)' }}>Authority Role:</span>
+                <span className="badge" style={{ background: 'var(--accent-volt-subtle)', color: 'var(--accent-volt)', border: '1px solid var(--accent-volt-border)' }}>
                   {user?.role || 'ROLE_USER'}
                 </span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Backend API:</span>
-                <span style={{ color: isBackendLive ? '#34d399' : '#fbbf24' }}>
-                  {isBackendLive ? 'Spring Boot (Live 8080)' : 'Standalone Preview'}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ color: 'var(--text-muted)' }}>Backend Engine:</span>
+                <span style={{ color: isBackendLive ? 'var(--accent-volt)' : '#fbbf24', fontWeight: '700' }}>
+                  {isBackendLive ? 'Spring Boot 8080 (Live)' : 'Preview Mode'}
                 </span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Token Type:</span>
-                <span style={{ color: '#fff' }}>JSON Web Token (JWT)</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ color: 'var(--text-muted)' }}>Security Standard:</span>
+                <span style={{ color: '#fff' }}>HMAC-SHA256 JWT</span>
               </div>
             </div>
           </div>

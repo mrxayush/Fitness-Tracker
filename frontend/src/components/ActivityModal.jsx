@@ -5,8 +5,8 @@ export default function ActivityModal({ isOpen, onClose, onSave, activityToEdit 
   const [formData, setFormData] = useState({
     activityType: 'RUNNING',
     duration: 30,
-    caloriesBurned: 250,
-    distance: 0,
+    caloriesBurned: 300,
+    distance: 4.5,
     date: new Date().toISOString().split('T')[0],
     notes: '',
   });
@@ -15,11 +15,11 @@ export default function ActivityModal({ isOpen, onClose, onSave, activityToEdit 
     { value: 'RUNNING', label: 'Running', calPerMin: 10 },
     { value: 'CYCLING', label: 'Cycling', calPerMin: 8.5 },
     { value: 'SWIMMING', label: 'Swimming', calPerMin: 9 },
-    { value: 'WEIGHTLIFTING', label: 'Weightlifting', calPerMin: 6.5 },
-    { value: 'YOGA', label: 'Yoga', calPerMin: 4.5 },
+    { value: 'WEIGHTLIFTING', label: 'Strength', calPerMin: 6.5 },
+    { value: 'YOGA', label: 'Yoga / Mobility', calPerMin: 4.5 },
     { value: 'WALKING', label: 'Walking', calPerMin: 4 },
     { value: 'CARDIO', label: 'Cardio', calPerMin: 9 },
-    { value: 'HIIT', label: 'HIIT Workout', calPerMin: 12 },
+    { value: 'HIIT', label: 'HIIT Circuit', calPerMin: 12 },
   ];
 
   useEffect(() => {
@@ -46,12 +46,21 @@ export default function ActivityModal({ isOpen, onClose, onSave, activityToEdit 
 
   if (!isOpen) return null;
 
+  const handleTypeSelect = (typeValue) => {
+    const typeObj = activityTypes.find((t) => t.value === typeValue);
+    const rate = typeObj ? typeObj.calPerMin : 8;
+    setFormData((prev) => ({
+      ...prev,
+      activityType: typeValue,
+      caloriesBurned: Math.round(Number(prev.duration || 30) * rate),
+    }));
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => {
       const updated = { ...prev, [name]: value };
-      // Auto estimate calories if duration or type changes
-      if (name === 'duration' || name === 'activityType') {
+      if (name === 'duration') {
         const typeObj = activityTypes.find((t) => t.value === updated.activityType);
         const rate = typeObj ? typeObj.calPerMin : 8;
         updated.caloriesBurned = Math.round(Number(updated.duration || 0) * rate);
@@ -85,58 +94,91 @@ export default function ActivityModal({ isOpen, onClose, onSave, activityToEdit 
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ padding: '1.75rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+      <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ padding: '2rem' }}>
+        {/* Modal Header */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <div style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '10px',
-              background: 'var(--primary-light)',
-              color: 'var(--primary)',
+              width: '40px',
+              height: '40px',
+              borderRadius: '12px',
+              background: 'var(--accent-volt)',
+              color: '#05070a',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              boxShadow: '0 0 15px rgba(212, 255, 0, 0.3)',
             }}>
-              <ActivityIcon type={formData.activityType} size={20} />
+              <ActivityIcon type={formData.activityType} size={22} />
             </div>
-            <h3 style={{ fontSize: '1.25rem', color: '#fff' }}>
-              {activityToEdit ? 'Edit Workout' : 'Log New Workout'}
-            </h3>
+            <div>
+              <h3 style={{ fontSize: '1.35rem', color: '#fff', lineHeight: 1.1 }}>
+                {activityToEdit ? 'Update Session' : 'Record Training Session'}
+              </h3>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                CoreFit Discipline Logger
+              </span>
+            </div>
           </div>
           <button
             onClick={onClose}
             style={{
-              background: 'transparent',
-              border: 'none',
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: '50%',
+              width: '32px',
+              height: '32px',
               color: 'var(--text-dim)',
               cursor: 'pointer',
-              padding: '0.25rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            ✕
           </button>
         </div>
 
         <form onSubmit={handleSubmit}>
-          {/* Activity Type Selection */}
-          <div className="form-group">
-            <label className="form-label">Activity Type</label>
-            <select
-              name="activityType"
-              value={formData.activityType}
-              onChange={handleChange}
-              className="form-select"
-            >
-              {activityTypes.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
+          {/* Discipline Selection Grid */}
+          <div style={{ marginBottom: '1.25rem' }}>
+            <label className="form-label" style={{ marginBottom: '0.5rem', display: 'block' }}>
+              Training Discipline
+            </label>
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(4, 1fr)',
+              gap: '0.5rem',
+            }}>
+              {activityTypes.map((t) => {
+                const isSelected = formData.activityType === t.value;
+                return (
+                  <button
+                    key={t.value}
+                    type="button"
+                    onClick={() => handleTypeSelect(t.value)}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      padding: '0.65rem 0.35rem',
+                      borderRadius: 'var(--radius-sm)',
+                      background: isSelected ? 'var(--accent-volt-subtle)' : 'rgba(255, 255, 255, 0.03)',
+                      border: isSelected ? '1px solid var(--accent-volt)' : '1px solid var(--border-subtle)',
+                      color: isSelected ? 'var(--accent-volt)' : 'var(--text-muted)',
+                      cursor: 'pointer',
+                      transition: 'all 0.15s ease',
+                    }}
+                  >
+                    <ActivityIcon type={t.value} size={20} />
+                    <span style={{ fontSize: '0.7rem', fontWeight: isSelected ? '700' : '500' }}>
+                      {t.label.split(' ')[0]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Duration & Presets */}
@@ -144,18 +186,19 @@ export default function ActivityModal({ isOpen, onClose, onSave, activityToEdit 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <label className="form-label">Duration (Minutes)</label>
               <div style={{ display: 'flex', gap: '0.35rem' }}>
-                {[15, 30, 45, 60].map((m) => (
+                {[15, 30, 45, 60, 90].map((m) => (
                   <button
                     key={m}
                     type="button"
                     onClick={() => handleDurationPreset(m)}
                     style={{
-                      background: formData.duration === m ? 'var(--primary)' : 'rgba(255, 255, 255, 0.08)',
-                      color: '#fff',
+                      background: formData.duration === m ? 'var(--accent-volt)' : 'rgba(255, 255, 255, 0.06)',
+                      color: formData.duration === m ? '#05070a' : '#fff',
                       border: 'none',
-                      padding: '0.15rem 0.45rem',
-                      borderRadius: '4px',
+                      padding: '0.15rem 0.5rem',
+                      borderRadius: 'var(--radius-full)',
                       fontSize: '0.725rem',
+                      fontWeight: '700',
                       cursor: 'pointer',
                     }}
                   >
@@ -175,10 +218,10 @@ export default function ActivityModal({ isOpen, onClose, onSave, activityToEdit 
             />
           </div>
 
-          {/* Calories Burned & Distance Grid */}
+          {/* Caloric Burn & Distance */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <div className="form-group">
-              <label className="form-label">Calories Burned (kcal)</label>
+              <label className="form-label">Caloric Burn (kcal)</label>
               <input
                 type="number"
                 name="caloriesBurned"
@@ -191,7 +234,7 @@ export default function ActivityModal({ isOpen, onClose, onSave, activityToEdit 
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Distance (km, optional)</label>
+              <label className="form-label">Distance (km)</label>
               <input
                 type="number"
                 name="distance"
@@ -200,13 +243,14 @@ export default function ActivityModal({ isOpen, onClose, onSave, activityToEdit 
                 value={formData.distance}
                 onChange={handleChange}
                 className="form-input"
+                placeholder="Optional"
               />
             </div>
           </div>
 
-          {/* Workout Date */}
+          {/* Session Date */}
           <div className="form-group">
-            <label className="form-label">Date</label>
+            <label className="form-label">Session Date</label>
             <input
               type="date"
               name="date"
@@ -217,26 +261,26 @@ export default function ActivityModal({ isOpen, onClose, onSave, activityToEdit 
             />
           </div>
 
-          {/* Workout Notes */}
+          {/* Performance Notes */}
           <div className="form-group">
-            <label className="form-label">Notes & Description</label>
+            <label className="form-label">Performance & Workout Notes</label>
             <textarea
               name="notes"
               rows="3"
-              placeholder="e.g. Route details, sets, pace, how you felt..."
+              placeholder="e.g. Heart rate zone, sets, reps, pace, feeling..."
               value={formData.notes}
               onChange={handleChange}
               className="form-textarea"
             />
           </div>
 
-          {/* Action buttons */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '1.5rem' }}>
+          {/* Buttons */}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '1.75rem' }}>
             <button type="button" onClick={onClose} className="btn btn-secondary">
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary">
-              {activityToEdit ? 'Save Changes' : 'Record Workout'}
+            <button type="submit" className="btn btn-volt">
+              {activityToEdit ? 'Save Changes' : 'Confirm & Log Session'}
             </button>
           </div>
         </form>

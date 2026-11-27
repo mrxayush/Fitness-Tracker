@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SparklesIcon } from '../components/Icons';
+import { SparklesIcon, ZapIcon } from '../components/Icons';
 import RecommendationCard from '../components/RecommendationCard';
 
 export default function RecommendationsPage({
@@ -17,99 +17,109 @@ export default function RecommendationsPage({
   });
 
   return (
-    <div style={{ padding: '2rem 0' }}>
+    <div style={{ padding: '2.5rem 0' }}>
       {/* Header */}
       <div style={{
         display: 'flex',
         flexWrap: 'wrap',
-        alignItems: 'center',
+        alignItems: 'flex-end',
         justifyContent: 'space-between',
-        gap: '1rem',
+        gap: '1.25rem',
         marginBottom: '2rem',
       }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.3rem' }}>
-            <span style={{
-              background: 'linear-gradient(135deg, #a855f7, #6366f1)',
-              color: '#fff',
-              padding: '0.2rem 0.5rem',
-              borderRadius: '6px',
-              fontSize: '0.75rem',
-              fontWeight: '700',
-            }}>
-              AI POWERED
-            </span>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-              Intelligent Health & Recovery Engine
-            </span>
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.45rem',
+            padding: '0.2rem 0.65rem',
+            borderRadius: '9999px',
+            background: 'rgba(212, 255, 0, 0.12)',
+            border: '1px solid var(--accent-volt-border)',
+            color: 'var(--accent-volt)',
+            fontSize: '0.725rem',
+            fontWeight: '800',
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            marginBottom: '0.65rem',
+          }}>
+            <SparklesIcon size={12} />
+            <span>AI PERFORMANCE & RECOVERY STUDIO</span>
           </div>
-          <h1 style={{ fontSize: '2rem', color: '#fff' }}>
-            Personalized Recommendations
+
+          <h1 style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: '2.4rem',
+            fontWeight: '800',
+            color: '#fff',
+            lineHeight: 1.1,
+          }}>
+            INTELLIGENT PROTOCOLS
           </h1>
-          <p style={{ color: 'var(--text-dim)', fontSize: '0.9rem' }}>
-            Tailored nutrition, hydration targets, and recovery strategies calculated from your workout history
+
+          <p style={{ color: 'var(--text-dim)', fontSize: '0.925rem', marginTop: '0.35rem', maxWidth: '650px' }}>
+            Tailored nutrition timing, hydration replenishment, and muscular recovery protocols computed dynamically from your training load.
           </p>
         </div>
 
         <button
           onClick={onGenerateRecommendations}
           disabled={loading}
-          className="btn btn-primary"
-          style={{
-            background: 'linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)',
-            boxShadow: '0 4px 15px rgba(139, 92, 246, 0.4)',
-          }}
+          className="btn btn-volt"
+          style={{ padding: '0.85rem 1.6rem' }}
         >
-          <SparklesIcon size={18} />
-          <span>{loading ? 'Analyzing Data...' : 'Generate Fresh Insights'}</span>
+          <ZapIcon size={18} />
+          <span>{loading ? 'Analyzing Metabolic Load...' : 'Recalibrate AI Protocols'}</span>
         </button>
       </div>
 
-      {/* Category Tabs */}
+      {/* Category Filter Pills */}
       <div style={{
         display: 'flex',
         flexWrap: 'wrap',
         gap: '0.5rem',
-        marginBottom: '1.75rem',
+        marginBottom: '2rem',
       }}>
         {categories.map((cat) => (
           <button
             key={cat}
             onClick={() => setSelectedCategory(cat)}
             style={{
-              padding: '0.5rem 1.1rem',
-              borderRadius: 'var(--radius-sm)',
-              fontSize: '0.85rem',
-              fontWeight: selectedCategory === cat ? '600' : '500',
+              padding: '0.55rem 1.25rem',
+              borderRadius: 'var(--radius-full)',
+              fontSize: '0.825rem',
+              fontWeight: '700',
+              letterSpacing: '0.04em',
+              textTransform: 'uppercase',
               cursor: 'pointer',
-              transition: 'all 0.15s ease',
-              border: selectedCategory === cat ? '1px solid var(--border-accent)' : '1px solid var(--border-subtle)',
-              background: selectedCategory === cat ? 'var(--primary-light)' : 'rgba(255, 255, 255, 0.04)',
-              color: selectedCategory === cat ? '#a5b4fc' : 'var(--text-muted)',
+              transition: 'all 0.18s ease',
+              border: selectedCategory === cat ? '1px solid var(--accent-volt)' : '1px solid var(--border-subtle)',
+              background: selectedCategory === cat ? 'var(--accent-volt-subtle)' : 'rgba(255, 255, 255, 0.03)',
+              color: selectedCategory === cat ? 'var(--accent-volt)' : 'var(--text-muted)',
             }}
           >
-            {cat === 'ALL' ? 'All Insights' : cat}
+            {cat === 'ALL' ? 'All Protocols' : cat}
           </button>
         ))}
       </div>
 
       {/* Recommendations Cards Grid */}
       {filteredRecommendations.length === 0 ? (
-        <div className="glass-panel" style={{ padding: '3rem', textAlign: 'center' }}>
-          <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>✨</div>
-          <h3 style={{ color: '#fff', marginBottom: '0.3rem' }}>No recommendations in this category</h3>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '1.25rem' }}>
-            Click "Generate Fresh Insights" to analyze your latest training logs.
+        <div className="glass-panel" style={{ padding: '3.5rem', textAlign: 'center' }}>
+          <div style={{ fontSize: '3rem', marginBottom: '0.75rem' }}>✨</div>
+          <h3 style={{ color: '#fff', marginBottom: '0.4rem' }}>No protocols in this category</h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '1.5rem' }}>
+            Click "Recalibrate AI Protocols" to evaluate your latest logged training volume.
           </p>
-          <button onClick={onGenerateRecommendations} className="btn btn-primary btn-sm">
-            <SparklesIcon size={16} /> Generate Insights
+          <button onClick={onGenerateRecommendations} className="btn btn-volt btn-sm">
+            <SparklesIcon size={16} /> Recalibrate Protocols
           </button>
         </div>
       ) : (
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-          gap: '1.25rem',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+          gap: '1.4rem',
         }}>
           {filteredRecommendations.map((rec) => (
             <RecommendationCard key={rec.id} recommendation={rec} />

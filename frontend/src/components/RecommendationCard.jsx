@@ -1,37 +1,37 @@
 import React from 'react';
-import { ActivityIcon, SparklesIcon } from './Icons';
+import { ActivityIcon, SparklesIcon, ZapIcon } from './Icons';
 
 export default function RecommendationCard({ recommendation }) {
   const getCategoryStyles = (category) => {
     switch (category?.toUpperCase()) {
       case 'HYDRATION':
         return {
-          color: '#38bdf8',
-          bg: 'rgba(56, 189, 248, 0.12)',
-          border: 'rgba(56, 189, 248, 0.25)',
-          label: 'Hydration',
+          color: '#06b6d4',
+          bg: 'rgba(6, 182, 212, 0.12)',
+          border: 'rgba(6, 182, 212, 0.3)',
+          label: 'Hydration Strategy',
         };
       case 'NUTRITION':
         return {
-          color: '#34d399',
-          bg: 'rgba(52, 211, 153, 0.12)',
-          border: 'rgba(52, 211, 153, 0.25)',
-          label: 'Nutrition',
+          color: '#d4ff00',
+          bg: 'rgba(212, 255, 0, 0.12)',
+          border: 'rgba(212, 255, 0, 0.35)',
+          label: 'Fuel & Nutrition',
         };
       case 'RECOVERY':
         return {
           color: '#c084fc',
           bg: 'rgba(192, 132, 252, 0.12)',
-          border: 'rgba(192, 132, 252, 0.25)',
-          label: 'Recovery & Sleep',
+          border: 'rgba(192, 132, 252, 0.3)',
+          label: 'Recovery Protocol',
         };
       case 'WORKOUT':
       default:
         return {
-          color: '#fbbf24',
-          bg: 'rgba(251, 191, 36, 0.12)',
-          border: 'rgba(251, 191, 36, 0.25)',
-          label: 'Workout Training',
+          color: '#ff914d',
+          bg: 'rgba(255, 145, 77, 0.12)',
+          border: 'rgba(255, 145, 77, 0.3)',
+          label: 'Training Progression',
         };
     }
   };
@@ -40,11 +40,11 @@ export default function RecommendationCard({ recommendation }) {
 
   return (
     <div className="glass-panel" style={{
-      padding: '1.25rem',
+      padding: '1.4rem',
       display: 'flex',
       flexDirection: 'column',
       justifyContent: 'space-between',
-      gap: '0.85rem',
+      gap: '1rem',
       position: 'relative',
       overflow: 'hidden',
     }}>
@@ -59,20 +59,20 @@ export default function RecommendationCard({ recommendation }) {
       }} />
 
       <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
           <span style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '0.35rem',
-            padding: '0.2rem 0.55rem',
+            gap: '0.4rem',
+            padding: '0.25rem 0.65rem',
             borderRadius: '9999px',
-            fontSize: '0.725rem',
-            fontWeight: '600',
+            fontSize: '0.7rem',
+            fontWeight: '800',
             backgroundColor: style.bg,
             border: `1px solid ${style.border}`,
             color: style.color,
             textTransform: 'uppercase',
-            letterSpacing: '0.04em',
+            letterSpacing: '0.06em',
           }}>
             <SparklesIcon size={12} />
             {style.label}
@@ -82,8 +82,9 @@ export default function RecommendationCard({ recommendation }) {
             <span style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.3rem',
+              gap: '0.35rem',
               fontSize: '0.75rem',
+              fontWeight: '600',
               color: 'var(--text-dim)',
             }}>
               <ActivityIcon type={recommendation.activityType} size={14} />
@@ -92,11 +93,11 @@ export default function RecommendationCard({ recommendation }) {
           )}
         </div>
 
-        <h4 style={{ fontSize: '1.05rem', color: '#fff', marginBottom: '0.4rem' }}>
+        <h4 style={{ fontSize: '1.15rem', color: '#fff', marginBottom: '0.5rem', lineHeight: 1.3 }}>
           {recommendation.title}
         </h4>
 
-        <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', lineHeight: '1.5' }}>
+        <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', lineHeight: '1.55' }}>
           {recommendation.message}
         </p>
       </div>
@@ -104,12 +105,15 @@ export default function RecommendationCard({ recommendation }) {
       <div style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '0.4rem',
+        gap: '0.45rem',
         fontSize: '0.75rem',
         color: style.color,
-        fontWeight: '500',
+        fontWeight: '700',
+        letterSpacing: '0.03em',
+        textTransform: 'uppercase',
       }}>
-        <span>● Active Strategy Recommendation</span>
+        <ZapIcon size={13} />
+        <span>CoreFit Active Protocol</span>
       </div>
     </div>
   );

@@ -212,7 +212,14 @@ function MainApp() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      <Navbar activePage={activePage} setActivePage={setActivePage} />
+      <Navbar
+        activePage={activePage}
+        setActivePage={setActivePage}
+        onOpenAddModal={() => {
+          setActivityToEdit(null);
+          setModalOpen(true);
+        }}
+      />
 
       <main className="container" style={{ flex: 1 }}>
         {activePage === 'dashboard' && (

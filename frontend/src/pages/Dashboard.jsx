@@ -1,5 +1,5 @@
 import React from 'react';
-import { FlameIcon, ClockIcon, RouteIcon, TrophyIcon, PlusIcon, SparklesIcon } from '../components/Icons';
+import { FlameIcon, ClockIcon, RouteIcon, TrophyIcon, PlusIcon, SparklesIcon, ZapIcon } from '../components/Icons';
 import ActivityCard from '../components/ActivityCard';
 import RecommendationCard from '../components/RecommendationCard';
 import BmiGauge from '../components/BmiGauge';
@@ -18,167 +18,275 @@ export default function Dashboard({
 }) {
   const currentDate = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
-    month: 'long',
+    month: 'short',
     day: 'numeric',
-    year: 'numeric',
   });
 
+  // Calculate weekly goal percentage (e.g., target 5 workouts/week)
+  const weeklyTarget = 5;
+  const currentWeekCount = Math.min(weeklyTarget, stats.totalWorkouts || 0);
+  const weeklyPercentage = Math.round((currentWeekCount / weeklyTarget) * 100);
+
   return (
-    <div style={{ padding: '2rem 0' }}>
-      {/* Welcome Banner */}
+    <div style={{ padding: '2.5rem 0' }}>
+      {/* CoreFit Hero Header Banner */}
       <div style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'flex-end',
+        justifyContent: 'space-between',
+        gap: '1.5rem',
+        marginBottom: '2.25rem',
+      }}>
+        <div>
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.45rem',
+            padding: '0.2rem 0.65rem',
+            borderRadius: '9999px',
+            background: 'var(--accent-volt-subtle)',
+            border: '1px solid var(--accent-volt-border)',
+            color: 'var(--accent-volt)',
+            fontSize: '0.725rem',
+            fontWeight: '800',
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            marginBottom: '0.75rem',
+          }}>
+            <ZapIcon size={12} />
+            <span>DAILY TRAINING DISCIPLINE • {currentDate}</span>
+          </div>
+
+          <h1 style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: '2.75rem',
+            fontWeight: '800',
+            color: '#fff',
+            lineHeight: 1.05,
+            letterSpacing: '-0.04em',
+          }}>
+            ELEVATE YOUR <span style={{ color: 'var(--accent-volt)' }}>PERFORMANCE</span>
+          </h1>
+
+          <p style={{ color: 'var(--text-muted)', fontSize: '1rem', marginTop: '0.5rem', maxWidth: '600px' }}>
+            Welcome back, <strong style={{ color: '#fff' }}>{user?.name || 'Athlete'}</strong>. Monitor metabolic burn, log high-output training, and optimize recovery.
+          </p>
+        </div>
+
+        {/* CTA */}
+        <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <button onClick={onOpenAddModal} className="btn btn-volt" style={{ padding: '0.85rem 1.75rem' }}>
+            <PlusIcon size={18} />
+            <span>Record Workout</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Weekly Progress Milestone Strip */}
+      <div className="glass-panel" style={{
+        padding: '1.25rem 1.75rem',
+        marginBottom: '2rem',
+        background: 'linear-gradient(90deg, rgba(212, 255, 0, 0.08) 0%, rgba(14, 19, 28, 0.9) 100%)',
+        border: '1px solid var(--border-medium)',
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: '1.25rem',
-        marginBottom: '2rem',
+        gap: '1rem',
       }}>
-        <div>
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>
-            {currentDate}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div style={{
+            width: '44px',
+            height: '44px',
+            borderRadius: '12px',
+            background: 'var(--accent-volt)',
+            color: '#05070a',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontWeight: '800',
+            fontSize: '1.1rem',
+          }}>
+            {weeklyPercentage}%
           </div>
-          <h1 style={{ fontSize: '2rem', color: '#fff' }}>
-            Welcome, <span style={{ color: 'var(--primary)' }}>{user?.name || 'Athlete'}</span> 👋
-          </h1>
-          <p style={{ color: 'var(--text-dim)', fontSize: '0.95rem' }}>
-            Track workouts, monitor caloric burn, and stay on target with AI health guidance.
-          </p>
+          <div>
+            <div style={{ fontSize: '0.95rem', fontWeight: '800', color: '#fff' }}>
+              Weekly Consistency Target
+            </div>
+            <div style={{ fontSize: '0.775rem', color: 'var(--text-muted)' }}>
+              Completed <strong style={{ color: 'var(--accent-volt)' }}>{currentWeekCount}</strong> of <strong style={{ color: '#fff' }}>{weeklyTarget}</strong> recommended training sessions this cycle.
+            </div>
+          </div>
         </div>
 
-        <button
-          onClick={onOpenAddModal}
-          className="btn btn-primary"
-          style={{ padding: '0.75rem 1.4rem' }}
-        >
-          <PlusIcon size={18} />
-          <span>Log Workout</span>
-        </button>
+        {/* Mini progress bar */}
+        <div style={{ flex: '1 1 200px', maxWidth: '320px' }}>
+          <div style={{
+            height: '8px',
+            borderRadius: '4px',
+            background: 'rgba(255, 255, 255, 0.08)',
+            overflow: 'hidden',
+          }}>
+            <div style={{
+              width: `${weeklyPercentage}%`,
+              height: '100%',
+              background: 'linear-gradient(90deg, #d4ff00, #bef264)',
+              boxShadow: '0 0 12px rgba(212, 255, 0, 0.5)',
+              borderRadius: '4px',
+              transition: 'width 0.4s ease',
+            }} />
+          </div>
+        </div>
       </div>
 
-      {/* 4 Metric KPI Cards */}
+      {/* 4 CoreFit High-Contrast KPI Cards */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
         gap: '1.25rem',
-        marginBottom: '2rem',
+        marginBottom: '2.5rem',
       }}>
-        {/* Card 1: Total Workouts */}
-        <div className="glass-panel" style={{ padding: '1.25rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
-            <span style={{ fontSize: '0.825rem', color: 'var(--text-muted)', fontWeight: '600' }}>
-              TOTAL SESSIONS
+        {/* KPI 1: Sessions */}
+        <div className="glass-panel" style={{ padding: '1.4rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+            <span style={{ fontSize: '0.725rem', color: 'var(--text-muted)', fontWeight: '800', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              Total Volume
             </span>
             <div style={{
               width: '32px',
               height: '32px',
               borderRadius: '8px',
-              background: 'rgba(99, 102, 241, 0.15)',
-              color: 'var(--primary)',
+              background: 'rgba(212, 255, 0, 0.12)',
+              color: 'var(--accent-volt)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-              <TrophyIcon size={18} />
+              <TrophyIcon size={16} />
             </div>
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: '800', color: '#fff', lineHeight: 1 }}>
+          <div style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: '2.4rem',
+            fontWeight: '800',
+            color: '#fff',
+            lineHeight: 1,
+          }}>
             {stats.totalWorkouts || 0}
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '0.4rem' }}>
-            Most frequent: <strong style={{ color: '#fff' }}>{stats.mostFrequentActivity || 'None'}</strong>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '0.5rem' }}>
+            Primary Focus: <strong style={{ color: 'var(--accent-volt)' }}>{stats.mostFrequentActivity || 'None'}</strong>
           </div>
         </div>
 
-        {/* Card 2: Calories Burned */}
-        <div className="glass-panel" style={{ padding: '1.25rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
-            <span style={{ fontSize: '0.825rem', color: 'var(--text-muted)', fontWeight: '600' }}>
-              CALORIES BURNED
+        {/* KPI 2: Calories Burned */}
+        <div className="glass-panel" style={{ padding: '1.4rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+            <span style={{ fontSize: '0.725rem', color: 'var(--text-muted)', fontWeight: '800', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              Metabolic Burn
             </span>
             <div style={{
               width: '32px',
               height: '32px',
               borderRadius: '8px',
-              background: 'rgba(245, 158, 11, 0.15)',
-              color: '#f59e0b',
+              background: 'rgba(255, 120, 40, 0.12)',
+              color: '#ff914d',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-              <FlameIcon size={18} />
+              <FlameIcon size={16} />
             </div>
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: '800', color: '#fff', lineHeight: 1 }}>
+          <div style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: '2.4rem',
+            fontWeight: '800',
+            color: '#fff',
+            lineHeight: 1,
+          }}>
             {stats.totalCaloriesBurned ? Math.round(stats.totalCaloriesBurned) : 0}
-            <span style={{ fontSize: '1rem', fontWeight: '400', color: 'var(--text-muted)', marginLeft: '0.3rem' }}>kcal</span>
+            <span style={{ fontSize: '1rem', fontWeight: '600', color: 'var(--text-muted)', marginLeft: '0.35rem' }}>kcal</span>
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '0.4rem' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '0.5rem' }}>
             Avg <strong style={{ color: '#fff' }}>{stats.averageCaloriesPerWorkout || 0} kcal</strong> per session
           </div>
         </div>
 
-        {/* Card 3: Active Duration */}
-        <div className="glass-panel" style={{ padding: '1.25rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
-            <span style={{ fontSize: '0.825rem', color: 'var(--text-muted)', fontWeight: '600' }}>
-              ACTIVE DURATION
+        {/* KPI 3: Active Time */}
+        <div className="glass-panel" style={{ padding: '1.4rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+            <span style={{ fontSize: '0.725rem', color: 'var(--text-muted)', fontWeight: '800', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              Time in Motion
             </span>
             <div style={{
               width: '32px',
               height: '32px',
               borderRadius: '8px',
-              background: 'rgba(16, 185, 129, 0.15)',
+              background: 'rgba(16, 185, 129, 0.12)',
               color: '#10b981',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-              <ClockIcon size={18} />
+              <ClockIcon size={16} />
             </div>
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: '800', color: '#fff', lineHeight: 1 }}>
+          <div style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: '2.4rem',
+            fontWeight: '800',
+            color: '#fff',
+            lineHeight: 1,
+          }}>
             {Math.floor((stats.totalDurationMinutes || 0) / 60)}h {(stats.totalDurationMinutes || 0) % 60}m
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '0.4rem' }}>
-            Total time in active motion
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '0.5rem' }}>
+            Cumulative aerobic & anaerobic
           </div>
         </div>
 
-        {/* Card 4: Distance Covered */}
-        <div className="glass-panel" style={{ padding: '1.25rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
-            <span style={{ fontSize: '0.825rem', color: 'var(--text-muted)', fontWeight: '600' }}>
-              DISTANCE COVERED
+        {/* KPI 4: Distance */}
+        <div className="glass-panel" style={{ padding: '1.4rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+            <span style={{ fontSize: '0.725rem', color: 'var(--text-muted)', fontWeight: '800', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              Distance Covered
             </span>
             <div style={{
               width: '32px',
               height: '32px',
               borderRadius: '8px',
-              background: 'rgba(6, 182, 212, 0.15)',
+              background: 'rgba(6, 182, 212, 0.12)',
               color: '#06b6d4',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-              <RouteIcon size={18} />
+              <RouteIcon size={16} />
             </div>
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: '800', color: '#fff', lineHeight: 1 }}>
+          <div style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: '2.4rem',
+            fontWeight: '800',
+            color: '#fff',
+            lineHeight: 1,
+          }}>
             {stats.totalDistanceKm || 0}
-            <span style={{ fontSize: '1rem', fontWeight: '400', color: 'var(--text-muted)', marginLeft: '0.3rem' }}>km</span>
+            <span style={{ fontSize: '1rem', fontWeight: '600', color: 'var(--text-muted)', marginLeft: '0.35rem' }}>km</span>
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '0.4rem' }}>
-            Running, cycling & walking total
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '0.5rem' }}>
+            Outdoor running & cycling
           </div>
         </div>
       </div>
 
-      {/* Main Two-Column Layout */}
+      {/* Main Bento Layout */}
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'minmax(0, 1.8fr) minmax(0, 1.2fr)',
-        gap: '1.75rem',
+        gap: '2rem',
       }} className="dashboard-grid">
         {/* Left Column: Recent Workouts */}
         <div>
@@ -186,40 +294,42 @@ export default function Dashboard({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: '1rem',
+            marginBottom: '1.25rem',
           }}>
             <div>
-              <h3 style={{ fontSize: '1.3rem', color: '#fff' }}>Recent Workouts</h3>
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>Your latest logged training sessions</p>
+              <h3 style={{ fontSize: '1.4rem', color: '#fff' }}>Training Logs</h3>
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>Recent high-performance sessions</p>
             </div>
             <button
               onClick={onNavigateToActivities}
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: 'var(--primary)',
+                color: 'var(--accent-volt)',
                 fontSize: '0.85rem',
-                fontWeight: '600',
+                fontWeight: '700',
                 cursor: 'pointer',
+                textTransform: 'uppercase',
+                letterSpacing: '0.04em',
               }}
             >
-              View all ({activities.length}) →
+              All Workouts ({activities.length}) →
             </button>
           </div>
 
           {activities.length === 0 ? (
-            <div className="glass-panel" style={{ padding: '2.5rem', textAlign: 'center' }}>
-              <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>🏋️‍♂️</div>
-              <h4 style={{ color: '#fff', marginBottom: '0.3rem' }}>No workouts recorded yet</h4>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '1.25rem' }}>
-                Log your first workout to start tracking calories, active minutes, and smart insights.
+            <div className="glass-panel" style={{ padding: '3rem', textAlign: 'center' }}>
+              <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>⚡</div>
+              <h4 style={{ color: '#fff', marginBottom: '0.3rem' }}>No training logged yet</h4>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '1.5rem' }}>
+                Record your first session to calibrate caloric burn and generate AI coaching protocols.
               </p>
-              <button onClick={onOpenAddModal} className="btn btn-primary btn-sm">
-                <PlusIcon size={16} /> Log First Workout
+              <button onClick={onOpenAddModal} className="btn btn-volt btn-sm">
+                <PlusIcon size={16} /> Log First Session
               </button>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
               {activities.slice(0, 4).map((activity) => (
                 <ActivityCard
                   key={activity.id}
@@ -232,39 +342,41 @@ export default function Dashboard({
           )}
         </div>
 
-        {/* Right Column: BMI Gauge & Top Recommendations */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          {/* Health & BMI Widget */}
+        {/* Right Column: Biometrics & AI Coaching */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+          {/* Biometrics Calibration Widget */}
           <BmiGauge user={user} onEditProfile={onNavigateToProfile} />
 
-          {/* AI / Smart Recommendations Widget */}
+          {/* AI Coaching & Recovery Protocol Widget */}
           <div>
             <div style={{
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: '1rem',
+              marginBottom: '1.25rem',
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <SparklesIcon size={18} className="text-primary" />
-                <h3 style={{ fontSize: '1.2rem', color: '#fff' }}>AI Health Insights</h3>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <SparklesIcon size={18} />
+                <h3 style={{ fontSize: '1.3rem', color: '#fff' }}>AI Protocols</h3>
               </div>
               <button
                 onClick={onNavigateToRecommendations}
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: 'var(--primary)',
+                  color: 'var(--accent-volt)',
                   fontSize: '0.85rem',
-                  fontWeight: '600',
+                  fontWeight: '700',
                   cursor: 'pointer',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.04em',
                 }}
               >
-                All Insights →
+                View Protocols →
               </button>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
               {recommendations.slice(0, 2).map((rec) => (
                 <RecommendationCard key={rec.id} recommendation={rec} />
               ))}
@@ -274,7 +386,7 @@ export default function Dashboard({
       </div>
 
       <style>{`
-        @media (max-width: 900px) {
+        @media (max-width: 960px) {
           .dashboard-grid {
             grid-template-columns: 1fr !important;
           }
