@@ -1,11 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import {
-  activityApi,
-  recommendationApi,
-  INITIAL_DEMO_ACTIVITIES,
-  INITIAL_DEMO_RECOMMENDATIONS,
-} from './api/apiService';
+import { activityApi, recommendationApi } from './api/apiService';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ActivityModal from './components/ActivityModal';
@@ -17,190 +12,170 @@ import RecommendationsPage from './pages/RecommendationsPage';
 import ProfilePage from './pages/ProfilePage';
 
 function MainApp() {
-  const { user, isAuthenticated, isBackendLive } = useAuth();
+  const { user, isAuthenticated, loading: authLoading } = useAuth();
   const [authView, setAuthView] = useState('login'); // 'login' or 'register'
   const [activePage, setActivePage] = useState('dashboard');
 
-  const [activities, setActivities] = useState(INITIAL_DEMO_ACTIVITIES);
-  const [recommendations, setRecommendations] = useState(INITIAL_DEMO_RECOMMENDATIONS);
+  const [activities, setActivities] = useState([]);
+  const [recommendations, setRecommendations] = useState([]);
   const [stats, setStats] = useState({
-    totalWorkouts: 5,
-    totalDurationMinutes: 230,
-    totalCaloriesBurned: 1760,
-    totalDistanceKm: 22.8,
-    averageCaloriesPerWorkout: 352,
-    mostFrequentActivity: 'RUNNING',
+    totalWorkouts: 0,
+    totalDurationMinutes: 0,
+    totalCaloriesBurned: 0,
+    totalDistanceKm: 0,
+    averageCaloriesPerWorkout: 0,
+    mostFrequentActivity: 'None',
   });
+  const [dataLoading, setDataLoading] = useState(false);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [activityToEdit, setActivityToEdit] = useState(null);
   const [generatingRecs, setGeneratingRecs] = useState(false);
 
-  // Fetch activities and recommendations from backend when authenticated
-  useEffect(() => {
+  // Fetch live user activities, stats, and recommendations from backend
+  const loadUserData = useCallback(async () => {
     if (!isAuthenticated) return;
+    setDataLoading(true);
+    try {
+      const [actsRes, statsRes, recsRes] = await Promise.allSettled([
+        activityApi.getAll(),
+        activityApi.getStats(),
+        recommendationApi.getAll(),
+      ]);
 
-    async function loadData() {
-      try {
-        const [actsRes, statsRes, recsRes] = await Promise.allSettled([
-          activityApi.getAll(),
-          activityApi.getStats(),
-          recommendationApi.getAll(),
-        ]);
-
-        if (actsRes.status === 'fulfilled' && actsRes.value?.data) {
-          setActivities(actsRes.value.data);
-        }
-        if (statsRes.status === 'fulfilled' && statsRes.value?.data) {
-          setStats(statsRes.value.data);
-        }
-        if (recsRes.status === 'fulfilled' && recsRes.value?.data) {
-          setRecommendations(recsRes.value.data);
-        }
-      } catch (err) {
-        console.warn('Backend sync error, retaining local state:', err);
+      if (actsRes.status === 'fulfilled' && actsRes.value?.data) {
+        setActivities(actsRes.value.data);
+      } else {
+        setActivities([]);
       }
+
+      if (statsRes.status === 'fulfilled' && statsRes.value?.data) {
+        setStats(statsRes.value.data);
+      } else {
+        setStats({
+          totalWorkouts: 0,
+          totalDurationMinutes: 0,
+          totalCaloriesBurned: 0,
+          totalDistanceKm: 0,
+          averageCaloriesPerWorkout: 0,
+          mostFrequentActivity: 'None',
+        });
+      }
+
+      if (recsRes.status === 'fulfilled' && recsRes.value?.data) {
+        setRecommendations(recsRes.value.data);
+      } else {
+        setRecommendations([]);
+      }
+    } catch (err) {
+      console.error('Failed to load user fitness data:', err);
+    } finally {
+      setDataLoading(false);
     }
+  }, [isAuthenticated]);
 
-    loadData();
-  }, [isAuthenticated, isBackendLive]);
-
-  // Recalculate local stats helper
-  const recomputeLocalStats = (actList) => {
-    const totalWorkouts = actList.length;
-    const totalDurationMinutes = actList.reduce((acc, a) => acc + (a.duration || 0), 0);
-    const totalCaloriesBurned = Math.round(actList.reduce((acc, a) => acc + (a.caloriesBurned || 0), 0));
-    const totalDistanceKm = Math.round(actList.reduce((acc, a) => acc + (a.distance || 0), 0) * 10) / 10;
-    const averageCaloriesPerWorkout = totalWorkouts > 0 ? Math.round(totalCaloriesBurned / totalWorkouts) : 0;
-
-    const counts = {};
-    actList.forEach((a) => {
-      counts[a.activityType] = (counts[a.activityType] || 0) + 1;
-    });
-    let mostFrequentActivity = 'None';
-    let maxC = 0;
-    Object.entries(counts).forEach(([type, count]) => {
-      if (count > maxC) {
-        maxC = count;
-        mostFrequentActivity = type;
-      }
-    });
-
-    setStats({
-      totalWorkouts,
-      totalDurationMinutes,
-      totalCaloriesBurned,
-      totalDistanceKm,
-      averageCaloriesPerWorkout,
-      mostFrequentActivity,
-    });
-  };
+  useEffect(() => {
+    if (isAuthenticated) {
+      loadUserData();
+    } else {
+      setActivities([]);
+      setRecommendations([]);
+      setStats({
+        totalWorkouts: 0,
+        totalDurationMinutes: 0,
+        totalCaloriesBurned: 0,
+        totalDistanceKm: 0,
+        averageCaloriesPerWorkout: 0,
+        mostFrequentActivity: 'None',
+      });
+    }
+  }, [isAuthenticated, loadUserData]);
 
   const handleSaveActivity = async (activityData) => {
-    if (activityToEdit) {
-      // Update
-      if (isBackendLive) {
-        try {
-          const res = await activityApi.update(activityToEdit.id, activityData);
-          if (res?.data) {
-            setActivities((prev) =>
-              prev.map((a) => (a.id === activityToEdit.id ? res.data : a))
-            );
-          }
-        } catch (e) {
-          console.warn('Backend update failed:', e);
+    try {
+      if (activityToEdit) {
+        // Update
+        const res = await activityApi.update(activityToEdit.id, activityData);
+        if (res?.data) {
+          setActivities((prev) =>
+            prev.map((a) => (a.id === activityToEdit.id ? res.data : a))
+          );
+        }
+      } else {
+        // Create new
+        const res = await activityApi.create(activityData);
+        if (res?.data) {
+          setActivities((prev) => [res.data, ...prev]);
         }
       }
-      // Local state update
-      const updatedList = activities.map((a) =>
-        a.id === activityToEdit.id ? { ...a, ...activityData } : a
-      );
-      setActivities(updatedList);
-      recomputeLocalStats(updatedList);
-    } else {
-      // Create new
-      if (isBackendLive) {
-        try {
-          const res = await activityApi.create(activityData);
-          if (res?.data) {
-            const newList = [res.data, ...activities];
-            setActivities(newList);
-            recomputeLocalStats(newList);
-            return;
-          }
-        } catch (e) {
-          console.warn('Backend create failed:', e);
-        }
+      // Refresh stats from database
+      const statsRes = await activityApi.getStats();
+      if (statsRes?.data) {
+        setStats(statsRes.data);
       }
-      // Local state fallback
-      const newAct = {
-        id: Date.now(),
-        ...activityData,
-      };
-      const newList = [newAct, ...activities];
-      setActivities(newList);
-      recomputeLocalStats(newList);
+    } catch (err) {
+      console.error('Error saving workout:', err);
+      throw err;
     }
   };
 
   const handleDeleteActivity = async (id) => {
-    if (isBackendLive) {
-      try {
-        await activityApi.delete(id);
-      } catch (e) {
-        console.warn('Backend delete failed:', e);
+    try {
+      await activityApi.delete(id);
+      setActivities((prev) => prev.filter((a) => a.id !== id));
+      // Refresh stats
+      const statsRes = await activityApi.getStats();
+      if (statsRes?.data) {
+        setStats(statsRes.data);
       }
+    } catch (err) {
+      console.error('Failed to delete workout:', err);
+      alert('Failed to delete workout: ' + (err.message || 'Unknown error'));
     }
-    const updated = activities.filter((a) => a.id !== id);
-    setActivities(updated);
-    recomputeLocalStats(updated);
   };
 
   const handleGenerateRecommendations = async () => {
     setGeneratingRecs(true);
-    if (isBackendLive) {
-      try {
-        const res = await recommendationApi.generate();
-        if (res?.data) {
-          setRecommendations(res.data);
-          setGeneratingRecs(false);
-          return;
-        }
-      } catch (e) {
-        console.warn('Live recommendation generation failed:', e);
+    try {
+      const res = await recommendationApi.generate();
+      if (res?.data) {
+        setRecommendations(res.data);
       }
-    }
-
-    // Local simulation of AI recommendations based on user activities
-    setTimeout(() => {
-      const latest = activities[0] || { activityType: 'RUNNING', duration: 30 };
-      const newRecs = [
-        {
-          id: Date.now() + 1,
-          title: 'Electrolyte & Hydration Recalibration',
-          message: `Following your recent ${latest.activityType.toLowerCase()} session (${latest.duration} mins), increase fluid intake by 500ml with added sodium & potassium.`,
-          category: 'HYDRATION',
-          activityType: latest.activityType,
-        },
-        {
-          id: Date.now() + 2,
-          title: 'Macronutrient Synthesis Target',
-          message: 'Ensure 30g of high biological value protein is consumed within 90 minutes to jumpstart myofibrillar muscle repair.',
-          category: 'NUTRITION',
-          activityType: latest.activityType,
-        },
-        {
-          id: Date.now() + 3,
-          title: 'Central Nervous System Recovery',
-          message: 'Cumulative weekly volume is high. Consider 15 minutes of dynamic mobility stretching and prioritizing 8 hours of sleep tonight.',
-          category: 'RECOVERY',
-          activityType: 'YOGA',
-        },
-      ];
-      setRecommendations(newRecs);
+    } catch (err) {
+      console.error('Failed to generate protocols:', err);
+      alert('Failed to generate protocols: ' + (err.message || 'Server error'));
+    } finally {
       setGeneratingRecs(false);
-    }, 700);
+    }
   };
+
+  // If verifying authentication on startup, show clean loading skeleton
+  if (authLoading) {
+    return (
+      <div style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: 'var(--bg-primary)',
+        color: 'var(--text-muted)',
+        fontFamily: 'var(--font-body)',
+        fontSize: '0.9rem',
+      }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
+          <div style={{
+            width: '32px',
+            height: '32px',
+            border: '3px solid var(--border-medium)',
+            borderTopColor: 'var(--accent-volt)',
+            borderRadius: '50%',
+            animation: 'spin 0.8s linear infinite',
+          }} />
+          <span>Loading CoreFit...</span>
+        </div>
+      </div>
+    );
+  }
 
   if (!isAuthenticated) {
     return authView === 'login' ? (
@@ -211,7 +186,7 @@ function MainApp() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: 'var(--bg-primary)' }}>
       <Navbar
         activePage={activePage}
         setActivePage={setActivePage}
@@ -221,13 +196,14 @@ function MainApp() {
         }}
       />
 
-      <main className="container" style={{ flex: 1 }}>
+      <main className="container" style={{ flex: 1, paddingBottom: '3rem' }}>
         {activePage === 'dashboard' && (
           <Dashboard
             user={user}
             activities={activities}
             stats={stats}
             recommendations={recommendations}
+            loading={dataLoading}
             onOpenAddModal={() => {
               setActivityToEdit(null);
               setModalOpen(true);
@@ -237,6 +213,7 @@ function MainApp() {
               setModalOpen(true);
             }}
             onDeleteActivity={handleDeleteActivity}
+            onGenerateRecommendations={handleGenerateRecommendations}
             onNavigateToActivities={() => setActivePage('activities')}
             onNavigateToRecommendations={() => setActivePage('recommendations')}
             onNavigateToProfile={() => setActivePage('profile')}
@@ -246,6 +223,7 @@ function MainApp() {
         {activePage === 'activities' && (
           <ActivitiesPage
             activities={activities}
+            loading={dataLoading}
             onOpenAddModal={() => {
               setActivityToEdit(null);
               setModalOpen(true);

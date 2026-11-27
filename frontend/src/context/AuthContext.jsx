@@ -8,36 +8,46 @@ import {
   getUser,
   setUser,
   removeUser,
-  DEMO_USER,
 } from '../api/apiService';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setCurrentUser] = useState(getUser() || DEMO_USER);
-  const [token, setCurrentToken] = useState(getToken() || 'demo_jwt_token_sample');
-  const [isBackendLive, setIsBackendLive] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [token, setCurrentToken] = useState(() => getToken());
+  const [user, setCurrentUser] = useState(() => getUser());
+  const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
 
-  // Check live backend connectivity on load
+  // Validate existing token with backend on initial load
   useEffect(() => {
-    async function checkHealth() {
+    async function validateSession() {
+      const storedToken = getToken();
+      if (!storedToken) {
+        setCurrentToken(null);
+        setCurrentUser(null);
+        setLoading(false);
+        return;
+      }
+
       try {
-        const res = await fetch('/api/activities/stats', {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
-        if (res.ok || res.status === 401 || res.status === 403) {
-          setIsBackendLive(true);
+        const res = await userApi.getProfile();
+        if (res && res.data) {
+          setUser(res.data);
+          setCurrentUser(res.data);
         } else {
-          setIsBackendLive(false);
+          // Token invalid or unverified
+          logout();
         }
-      } catch {
-        setIsBackendLive(false);
+      } catch (err) {
+        console.warn('Session verification failed, clearing stale credentials:', err.message);
+        logout();
+      } finally {
+        setLoading(false);
       }
     }
-    checkHealth();
-  }, [token]);
+
+    validateSession();
+  }, []);
 
   const login = async (email, password) => {
     setLoading(true);
@@ -47,7 +57,7 @@ export function AuthProvider({ children }) {
       if (response && response.data) {
         const authData = response.data;
         const newToken = authData.token;
-        const userData = {
+        const initialUserData = {
           id: authData.userId,
           email: authData.email,
           name: authData.name,
@@ -55,42 +65,29 @@ export function AuthProvider({ children }) {
         };
 
         setToken(newToken);
-        setUser(userData);
+        setUser(initialUserData);
         setCurrentToken(newToken);
-        setCurrentUser(userData);
-        setIsBackendLive(true);
+        setCurrentUser(initialUserData);
 
-        // Fetch complete profile with BMI
+        // Fetch complete profile with biometrics & BMI
         try {
           const profileRes = await userApi.getProfile();
           if (profileRes?.data) {
             setUser(profileRes.data);
             setCurrentUser(profileRes.data);
           }
-        } catch (e) {
-          console.warn('Profile fetch after login:', e);
+        } catch (profileErr) {
+          console.warn('Profile fetch after login notice:', profileErr.message);
         }
+
         return { success: true };
+      } else {
+        throw new Error('Invalid response structure from authentication service');
       }
     } catch (err) {
-      console.warn('Live login failed, checking fallback:', err.message);
-      // If user inputs demo credentials, allow immediate local login
-      if (email === 'john@example.com' && password === 'password123') {
-        setToken('demo_jwt_john');
-        setUser(DEMO_USER);
-        setCurrentToken('demo_jwt_john');
-        setCurrentUser(DEMO_USER);
-        return { success: true };
-      } else if (email === 'admin@example.com' && password === 'admin123') {
-        const adminUser = { ...DEMO_USER, id: 2, name: 'Admin User', email: 'admin@example.com', role: 'ROLE_ADMIN' };
-        setToken('demo_jwt_admin');
-        setUser(adminUser);
-        setCurrentToken('demo_jwt_admin');
-        setCurrentUser(adminUser);
-        return { success: true };
-      }
-      setAuthError(err.message || 'Invalid credentials');
-      return { success: false, error: err.message };
+      const message = err.message || 'Invalid email or password';
+      setAuthError(message);
+      return { success: false, error: message };
     } finally {
       setLoading(false);
     }
@@ -104,7 +101,7 @@ export function AuthProvider({ children }) {
       if (response && response.data) {
         const authData = response.data;
         const newToken = authData.token;
-        const newUser = {
+        const newUserData = {
           id: authData.userId,
           email: authData.email,
           name: authData.name,
@@ -116,30 +113,29 @@ export function AuthProvider({ children }) {
         };
 
         setToken(newToken);
-        setUser(newUser);
+        setUser(newUserData);
         setCurrentToken(newToken);
-        setCurrentUser(newUser);
-        setIsBackendLive(true);
+        setCurrentUser(newUserData);
+
+        // Fetch fresh profile with calculated BMI
+        try {
+          const profileRes = await userApi.getProfile();
+          if (profileRes?.data) {
+            setUser(profileRes.data);
+            setCurrentUser(profileRes.data);
+          }
+        } catch {
+          // Keep newUserData
+        }
+
         return { success: true };
+      } else {
+        throw new Error('Registration failed. Please check your information.');
       }
     } catch (err) {
-      console.warn('Live register failed, applying demo mode:', err.message);
-      // Demo fallback registration
-      const demoRegistered = {
-        id: Date.now(),
-        name: userData.name,
-        email: userData.email,
-        age: userData.age,
-        height: userData.height,
-        weight: userData.weight,
-        gender: userData.gender || 'OTHER',
-        role: 'ROLE_USER',
-      };
-      setToken('demo_jwt_registered');
-      setUser(demoRegistered);
-      setCurrentToken('demo_jwt_registered');
-      setCurrentUser(demoRegistered);
-      return { success: true };
+      const message = err.message || 'Registration failed';
+      setAuthError(message);
+      return { success: false, error: message };
     } finally {
       setLoading(false);
     }
@@ -150,44 +146,30 @@ export function AuthProvider({ children }) {
     removeUser();
     setCurrentToken(null);
     setCurrentUser(null);
+    setAuthError(null);
   };
 
   const updateProfile = async (updatedData) => {
-    if (isBackendLive) {
-      try {
-        const res = await userApi.updateProfile(updatedData);
-        if (res?.data) {
-          setUser(res.data);
-          setCurrentUser(res.data);
-          return res.data;
-        }
-      } catch (e) {
-        console.warn('Live update profile failed:', e);
+    try {
+      const res = await userApi.updateProfile(updatedData);
+      if (res && res.data) {
+        setUser(res.data);
+        setCurrentUser(res.data);
+        return res.data;
       }
+    } catch (err) {
+      throw new Error(err.message || 'Failed to update profile');
     }
-
-    // Local update fallback
-    const merged = { ...user, ...updatedData };
-    if (merged.height && merged.weight) {
-      const hM = merged.height / 100;
-      merged.bmi = Math.round((merged.weight / (hM * hM)) * 10) / 10;
-      if (merged.bmi < 18.5) merged.bmiCategory = 'Underweight';
-      else if (merged.bmi < 25) merged.bmiCategory = 'Normal weight';
-      else if (merged.bmi < 30) merged.bmiCategory = 'Overweight';
-      else merged.bmiCategory = 'Obese';
-    }
-    setUser(merged);
-    setCurrentUser(merged);
-    return merged;
   };
+
+  const isAuthenticated = Boolean(token && user);
 
   return (
     <AuthContext.Provider
       value={{
         user,
         token,
-        isAuthenticated: !!token && !!user,
-        isBackendLive,
+        isAuthenticated,
         loading,
         authError,
         login,

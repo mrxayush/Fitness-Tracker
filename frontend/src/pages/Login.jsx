@@ -3,165 +3,197 @@ import { useAuth } from '../context/AuthContext';
 
 export default function Login({ onNavigateToRegister }) {
   const { login, loading, authError } = useAuth();
-  const [email, setEmail] = useState('john@example.com');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [localError, setLocalError] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLocalError(null);
-    const res = await login(email, password);
-    if (!res.success) {
-      setLocalError(res.error || 'Authentication rejected. Check credentials.');
+    if (!email.trim() || !password) {
+      setLocalError('Please enter both email and password.');
+      return;
     }
-  };
-
-  const fillDemo = (demoEmail, demoPass) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
-    setLocalError(null);
+    const res = await login(email.trim(), password);
+    if (!res.success) {
+      setLocalError(res.error || 'Invalid credentials. Please try again.');
+    }
   };
 
   return (
     <div style={{
-      minHeight: 'calc(100vh - 160px)',
+      minHeight: '100vh',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: '2.5rem 1rem',
+      padding: '2rem 1.25rem',
+      backgroundColor: 'var(--bg-primary)',
     }}>
-      <div className="glass-panel" style={{
+      <div style={{
         width: '100%',
-        maxWidth: '460px',
-        padding: '2.75rem 2.25rem',
-        borderRadius: 'var(--radius-xl)',
-        border: '1px solid var(--border-medium)',
+        maxWidth: '420px',
+        background: 'var(--bg-card)',
+        border: '1px solid var(--border-subtle)',
+        borderRadius: 'var(--radius-lg)',
+        padding: '2.5rem 2rem',
+        boxShadow: 'var(--shadow-card)',
       }}>
-        {/* CoreFit Brand Header */}
-        <div style={{ textAlign: 'center', marginBottom: '2.25rem' }}>
+        {/* Brand Header */}
+        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
           <div style={{
-            width: '52px',
-            height: '52px',
-            margin: '0 auto 1.25rem',
-            borderRadius: '16px',
-            background: 'var(--accent-volt)',
-            display: 'flex',
+            display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 0 25px rgba(212, 255, 0, 0.4)',
-            transform: 'rotate(-4deg)',
+            width: '44px',
+            height: '44px',
+            borderRadius: '12px',
+            background: 'var(--accent-volt)',
+            color: '#07090e',
+            marginBottom: '1rem',
           }}>
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#05070a" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
             </svg>
           </div>
-
-          <div style={{
+          <h1 style={{
             fontFamily: 'var(--font-display)',
-            fontSize: '1.75rem',
-            fontWeight: '800',
-            letterSpacing: '-0.04em',
+            fontSize: '1.5rem',
+            fontWeight: '700',
+            letterSpacing: '-0.02em',
             color: '#fff',
-            lineHeight: 1,
+            marginBottom: '0.35rem',
           }}>
-            CORE<span style={{ color: 'var(--accent-volt)' }}>FIT</span>
-          </div>
-
-          <h2 style={{ fontSize: '1.25rem', color: '#fff', marginTop: '0.65rem' }}>
-            Athlete Portal Access
-          </h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: '0.2rem' }}>
-            Sign in to synchronize training logs & biometric metrics
+            Sign in to CoreFit
+          </h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+            Enter your credentials to access your fitness records
           </p>
         </div>
 
         {/* Error notification */}
         {(localError || authError) && (
           <div style={{
-            background: 'rgba(255, 67, 101, 0.15)',
-            border: '1px solid rgba(255, 67, 101, 0.35)',
-            color: '#ff859d',
+            background: 'rgba(239, 68, 68, 0.1)',
+            border: '1px solid rgba(239, 68, 68, 0.3)',
+            color: '#f87171',
             padding: '0.75rem 1rem',
             borderRadius: 'var(--radius-sm)',
             fontSize: '0.85rem',
             marginBottom: '1.25rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
           }}>
-            {localError || authError}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span>{localError || authError}</span>
           </div>
         )}
 
         {/* Form */}
         <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label className="form-label">Athlete Email</label>
+          <div className="form-group" style={{ marginBottom: '1.25rem' }}>
+            <label className="form-label" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text-main)', marginBottom: '0.4rem' }}>
+              Email address
+            </label>
             <input
               type="email"
               required
+              autoFocus
               className="form-input"
-              placeholder="athlete@corefit.com"
+              placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '0.75rem 0.9rem',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid var(--border-medium)',
+                background: 'var(--bg-input)',
+                color: '#fff',
+                fontSize: '0.9rem',
+                outline: 'none',
+              }}
             />
           </div>
 
           <div className="form-group" style={{ marginBottom: '1.75rem' }}>
-            <label className="form-label">Security Key / Password</label>
-            <input
-              type="password"
-              required
-              className="form-input"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+              <label className="form-label" style={{ fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text-main)' }}>
+                Password
+              </label>
+            </div>
+            <div style={{ position: 'relative' }}>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                className="form-input"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '0.75rem 2.5rem 0.75rem 0.9rem',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--border-medium)',
+                  background: 'var(--bg-input)',
+                  color: '#fff',
+                  fontSize: '0.9rem',
+                  outline: 'none',
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  position: 'absolute',
+                  right: '0.75rem',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--text-muted)',
+                  cursor: 'pointer',
+                  padding: 0,
+                  fontSize: '0.75rem',
+                }}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
             disabled={loading}
             className="btn btn-volt"
-            style={{ width: '100%', padding: '0.85rem', fontSize: '1rem' }}
+            style={{
+              width: '100%',
+              padding: '0.85rem',
+              borderRadius: 'var(--radius-sm)',
+              fontSize: '0.9rem',
+              fontWeight: '600',
+              cursor: loading ? 'not-allowed' : 'pointer',
+              opacity: loading ? 0.7 : 1,
+            }}
           >
-            {loading ? 'Authenticating...' : 'Access Portal'}
+            {loading ? 'Authenticating...' : 'Sign in'}
           </button>
         </form>
 
-        {/* Quick Demo Autofill */}
-        <div style={{ marginTop: '2rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-subtle)' }}>
-          <div style={{
-            fontSize: '0.7rem',
-            fontWeight: '800',
-            color: 'var(--text-dim)',
-            textAlign: 'center',
-            marginBottom: '0.75rem',
-            textTransform: 'uppercase',
-            letterSpacing: '0.08em',
-          }}>
-            Quick Demo Autofill
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
-            <button
-              type="button"
-              onClick={() => fillDemo('john@example.com', 'password123')}
-              className="btn btn-secondary btn-sm"
-              style={{ fontSize: '0.75rem', fontWeight: '700' }}
-            >
-              ⚡ John (User)
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemo('admin@example.com', 'admin123')}
-              className="btn btn-secondary btn-sm"
-              style={{ fontSize: '0.75rem', fontWeight: '700' }}
-            >
-              🛡️ Admin
-            </button>
-          </div>
-        </div>
-
-        {/* Create Account prompt */}
-        <div style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-          New to CoreFit?{' '}
+        <div style={{
+          marginTop: '1.75rem',
+          paddingTop: '1.25rem',
+          borderTop: '1px solid var(--border-subtle)',
+          textAlign: 'center',
+          fontSize: '0.875rem',
+          color: 'var(--text-muted)',
+        }}>
+          Don't have an account?{' '}
           <button
             type="button"
             onClick={onNavigateToRegister}
@@ -169,12 +201,12 @@ export default function Login({ onNavigateToRegister }) {
               background: 'none',
               border: 'none',
               color: 'var(--accent-volt)',
-              fontWeight: '700',
+              fontWeight: '600',
               cursor: 'pointer',
               padding: 0,
             }}
           >
-            Register Athlete Profile
+            Create account
           </button>
         </div>
       </div>

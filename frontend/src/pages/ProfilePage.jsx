@@ -1,18 +1,31 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import BmiGauge from '../components/BmiGauge';
 
 export default function ProfilePage() {
-  const { user, updateProfile, isBackendLive } = useAuth();
+  const { user, updateProfile } = useAuth();
   const [formData, setFormData] = useState({
     name: user?.name || '',
-    age: user?.age || 28,
-    height: user?.height || 178,
-    weight: user?.weight || 74.5,
+    age: user?.age ?? '',
+    height: user?.height ?? '',
+    weight: user?.weight ?? '',
     gender: user?.gender || 'MALE',
   });
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState(null);
+
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        name: user.name || '',
+        age: user.age ?? '',
+        height: user.height ?? '',
+        weight: user.weight ?? '',
+        gender: user.gender || 'MALE',
+      });
+    }
+  }, [user]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -23,78 +36,86 @@ export default function ProfilePage() {
     e.preventDefault();
     setLoading(true);
     setSaveSuccess(false);
+    setErrorMsg(null);
     try {
       await updateProfile({
-        name: formData.name,
-        age: parseInt(formData.age, 10),
-        height: parseFloat(formData.height),
-        weight: parseFloat(formData.weight),
+        name: formData.name.trim(),
+        age: formData.age ? parseInt(formData.age, 10) : null,
+        height: formData.height ? parseFloat(formData.height) : null,
+        weight: formData.weight ? parseFloat(formData.weight) : null,
         gender: formData.gender,
       });
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3500);
-    } catch (e) {
-      console.error(e);
+    } catch (err) {
+      setErrorMsg(err.message || 'Failed to update profile');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div style={{ padding: '2.5rem 0' }}>
-      <div style={{ marginBottom: '2rem' }}>
-        <span style={{
-          fontSize: '0.725rem',
-          fontWeight: '800',
-          letterSpacing: '0.08em',
-          color: 'var(--accent-volt)',
-          textTransform: 'uppercase',
-        }}>
-          Athlete Specifications
-        </span>
+    <div style={{ padding: '2rem 0' }}>
+      <div style={{ marginBottom: '1.75rem' }}>
         <h1 style={{
           fontFamily: 'var(--font-display)',
-          fontSize: '2.4rem',
-          fontWeight: '800',
-          color: '#fff',
-          marginTop: '0.2rem',
+          fontSize: '1.875rem',
+          fontWeight: '700',
+          letterSpacing: '-0.02em',
+          color: '#ffffff',
         }}>
-          PROFILE & BIOMETRICS
+          Athlete Profile
         </h1>
-        <p style={{ color: 'var(--text-dim)', fontSize: '0.925rem' }}>
-          Calibrate height, weight, and biometric parameters for precision caloric modeling
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: '0.2rem' }}>
+          Manage your personal details and body metrics for accurate fitness insights
         </p>
       </div>
 
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)',
-        gap: '2rem',
+        gap: '1.75rem',
       }} className="profile-grid">
         {/* Left Column: Form */}
-        <div className="glass-panel" style={{ padding: '2rem' }}>
-          <h3 style={{ fontSize: '1.3rem', color: '#fff', marginBottom: '1.25rem' }}>
-            Biometric Calibration
+        <div className="glass-panel" style={{ padding: '1.75rem' }}>
+          <h3 style={{ fontSize: '1.125rem', color: '#fff', fontWeight: '600', marginBottom: '1.25rem' }}>
+            Biometrics & Information
           </h3>
 
           {saveSuccess && (
             <div style={{
-              background: 'rgba(212, 255, 0, 0.12)',
-              border: '1px solid var(--accent-volt-border)',
-              color: 'var(--accent-volt)',
+              background: 'rgba(16, 185, 129, 0.1)',
+              border: '1px solid rgba(16, 185, 129, 0.3)',
+              color: '#34d399',
               padding: '0.75rem 1rem',
               borderRadius: 'var(--radius-sm)',
               fontSize: '0.85rem',
-              fontWeight: '600',
+              fontWeight: '500',
               marginBottom: '1.25rem',
             }}>
-              ✓ Biometric metrics and BMI re-calibrated successfully!
+              ✓ Profile and BMI metrics updated successfully!
+            </div>
+          )}
+
+          {errorMsg && (
+            <div style={{
+              background: 'rgba(239, 68, 68, 0.1)',
+              border: '1px solid rgba(239, 68, 68, 0.3)',
+              color: '#f87171',
+              padding: '0.75rem 1rem',
+              borderRadius: 'var(--radius-sm)',
+              fontSize: '0.85rem',
+              marginBottom: '1.25rem',
+            }}>
+              {errorMsg}
             </div>
           )}
 
           <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label className="form-label">Athlete Full Name</label>
+            <div className="form-group" style={{ marginBottom: '1rem' }}>
+              <label className="form-label" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text-main)', marginBottom: '0.4rem' }}>
+                Full Name
+              </label>
               <input
                 type="text"
                 name="name"
@@ -102,77 +123,141 @@ export default function ProfilePage() {
                 className="form-input"
                 value={formData.name}
                 onChange={handleChange}
+                style={{
+                  width: '100%',
+                  padding: '0.65rem 0.85rem',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--border-medium)',
+                  background: 'var(--bg-input)',
+                  color: '#fff',
+                  fontSize: '0.9rem',
+                }}
               />
             </div>
 
-            <div className="form-group">
-              <label className="form-label">Registered Identifier (Email)</label>
+            <div className="form-group" style={{ marginBottom: '1rem' }}>
+              <label className="form-label" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text-main)', marginBottom: '0.4rem' }}>
+                Email Address
+              </label>
               <input
                 type="email"
                 disabled
                 className="form-input"
                 value={user?.email || ''}
-                style={{ opacity: 0.6, cursor: 'not-allowed' }}
+                style={{
+                  width: '100%',
+                  padding: '0.65rem 0.85rem',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--border-subtle)',
+                  background: 'rgba(255, 255, 255, 0.03)',
+                  color: 'var(--text-muted)',
+                  fontSize: '0.9rem',
+                  cursor: 'not-allowed',
+                }}
               />
-              <span style={{ fontSize: '0.725rem', color: 'var(--text-dim)', marginTop: '0.25rem' }}>
-                Bound directly to your JWT bearer credential claim.
-              </span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.85rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem', marginBottom: '1rem' }}>
               <div className="form-group">
-                <label className="form-label">Age</label>
+                <label className="form-label" style={{ display: 'block', fontSize: '0.75rem', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>
+                  Age
+                </label>
                 <input
                   type="number"
                   name="age"
                   min="10"
                   max="120"
+                  placeholder="e.g. 25"
                   className="form-input"
                   value={formData.age}
                   onChange={handleChange}
+                  style={{
+                    width: '100%',
+                    padding: '0.65rem 0.75rem',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--border-medium)',
+                    background: 'var(--bg-input)',
+                    color: '#fff',
+                    fontSize: '0.875rem',
+                  }}
                 />
               </div>
 
               <div className="form-group">
-                <label className="form-label">Height (cm)</label>
+                <label className="form-label" style={{ display: 'block', fontSize: '0.75rem', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>
+                  Height (cm)
+                </label>
                 <input
                   type="number"
                   name="height"
                   min="50"
                   max="250"
                   step="0.5"
+                  placeholder="e.g. 175"
                   className="form-input"
                   value={formData.height}
                   onChange={handleChange}
+                  style={{
+                    width: '100%',
+                    padding: '0.65rem 0.75rem',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--border-medium)',
+                    background: 'var(--bg-input)',
+                    color: '#fff',
+                    fontSize: '0.875rem',
+                  }}
                 />
               </div>
 
               <div className="form-group">
-                <label className="form-label">Weight (kg)</label>
+                <label className="form-label" style={{ display: 'block', fontSize: '0.75rem', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>
+                  Weight (kg)
+                </label>
                 <input
                   type="number"
                   name="weight"
                   min="20"
                   max="300"
-                  step="0.5"
+                  step="0.1"
+                  placeholder="e.g. 70"
                   className="form-input"
                   value={formData.weight}
                   onChange={handleChange}
+                  style={{
+                    width: '100%',
+                    padding: '0.65rem 0.75rem',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--border-medium)',
+                    background: 'var(--bg-input)',
+                    color: '#fff',
+                    fontSize: '0.875rem',
+                  }}
                 />
               </div>
             </div>
 
-            <div className="form-group" style={{ marginBottom: '1.75rem' }}>
-              <label className="form-label">Biological Gender Calibration</label>
+            <div className="form-group" style={{ marginBottom: '1.5rem' }}>
+              <label className="form-label" style={{ display: 'block', fontSize: '0.75rem', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>
+                Gender
+              </label>
               <select
                 name="gender"
                 className="form-select"
                 value={formData.gender}
                 onChange={handleChange}
+                style={{
+                  width: '100%',
+                  padding: '0.65rem 0.75rem',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--border-medium)',
+                  background: 'var(--bg-input)',
+                  color: '#fff',
+                  fontSize: '0.875rem',
+                }}
               >
-                <option value="MALE">Male (BMR calibrated)</option>
-                <option value="FEMALE">Female (BMR calibrated)</option>
-                <option value="OTHER">Other / Non-binary</option>
+                <option value="MALE">Male</option>
+                <option value="FEMALE">Female</option>
+                <option value="OTHER">Other / Prefer not to say</option>
               </select>
             </div>
 
@@ -180,37 +265,40 @@ export default function ProfilePage() {
               type="submit"
               disabled={loading}
               className="btn btn-volt"
+              style={{
+                padding: '0.75rem 1.5rem',
+                fontSize: '0.875rem',
+                fontWeight: '600',
+              }}
             >
-              {loading ? 'Calibrating...' : 'Update Athlete Biometrics'}
+              {loading ? 'Saving...' : 'Save Changes'}
             </button>
           </form>
         </div>
 
-        {/* Right Column: BMI Gauge & Account Status */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
-          <BmiGauge user={{ ...user, height: formData.height, weight: formData.weight }} />
+        {/* Right Column: Dynamic BMI Gauge */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <BmiGauge user={{ ...user, height: formData.height ? parseFloat(formData.height) : null, weight: formData.weight ? parseFloat(formData.weight) : null }} />
 
-          {/* Account Security & Environment */}
-          <div className="glass-panel" style={{ padding: '1.5rem' }}>
-            <h4 style={{ fontSize: '1rem', color: '#fff', marginBottom: '0.85rem' }}>
-              Security & Engine Environment
+          {/* Account Details */}
+          <div className="glass-panel" style={{ padding: '1.25rem' }}>
+            <h4 style={{ fontSize: '0.9rem', color: '#fff', fontWeight: '600', marginBottom: '0.75rem' }}>
+              Account Information
             </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', fontSize: '0.8125rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Authority Role:</span>
-                <span className="badge" style={{ background: 'var(--accent-volt-subtle)', color: 'var(--accent-volt)', border: '1px solid var(--accent-volt-border)' }}>
-                  {user?.role || 'ROLE_USER'}
-                </span>
+                <span style={{ color: 'var(--text-muted)' }}>Role:</span>
+                <span style={{ color: 'var(--accent-volt)', fontWeight: '600' }}>{user?.role || 'ROLE_USER'}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Backend Engine:</span>
-                <span style={{ color: isBackendLive ? 'var(--accent-volt)' : '#fbbf24', fontWeight: '700' }}>
-                  {isBackendLive ? 'Spring Boot 8080 (Live)' : 'Preview Mode'}
-                </span>
+                <span style={{ color: 'var(--text-muted)' }}>Security:</span>
+                <span style={{ color: '#fff' }}>Stateless JWT</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Security Standard:</span>
-                <span style={{ color: '#fff' }}>HMAC-SHA256 JWT</span>
+                <span style={{ color: 'var(--text-muted)' }}>Member Since:</span>
+                <span style={{ color: 'var(--text-dim)' }}>
+                  {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'Active Member'}
+                </span>
               </div>
             </div>
           </div>

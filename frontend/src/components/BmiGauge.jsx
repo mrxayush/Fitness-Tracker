@@ -2,44 +2,104 @@ import React from 'react';
 import { HeartPulseIcon } from './Icons';
 
 export default function BmiGauge({ user, onEditProfile }) {
-  const height = user?.height || 178;
-  const weight = user?.weight || 74.5;
-  const hM = height / 100;
-  const bmi = user?.bmi || Math.round((weight / (hM * hM)) * 10) / 10;
+  const hasMeasurements = Boolean(user?.height && user?.weight && user.height > 0 && user.weight > 0);
 
-  let category = 'OPTIMAL HEALTH';
-  let categoryColor = '#d4ff00';
-  let percentage = 45; // 0 to 100
+  if (!hasMeasurements) {
+    return (
+      <div className="glass-panel" style={{ padding: '1.5rem', position: 'relative' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <div style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '8px',
+              background: 'rgba(255, 255, 255, 0.05)',
+              color: 'var(--text-muted)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+              <HeartPulseIcon size={18} />
+            </div>
+            <div>
+              <span style={{ fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--text-dim)', fontWeight: '700', letterSpacing: '0.06em' }}>
+                Biometric Calibration
+              </span>
+              <h4 style={{ fontSize: '1rem', color: '#fff', marginTop: '0.1rem' }}>
+                Body Mass Index (BMI)
+              </h4>
+            </div>
+          </div>
+        </div>
+
+        <div style={{
+          padding: '1.25rem',
+          borderRadius: 'var(--radius-md)',
+          background: 'rgba(255, 255, 255, 0.02)',
+          border: '1px dashed var(--border-medium)',
+          textAlign: 'center',
+        }}>
+          <div style={{ fontSize: '1.8rem', fontWeight: '800', color: 'var(--text-dim)', fontFamily: 'var(--font-display)', marginBottom: '0.35rem' }}>
+            --.-
+          </div>
+          <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginBottom: '1rem', lineHeight: 1.5 }}>
+            No body measurements recorded yet. Add height and weight to calculate your BMI and calibrate caloric burn.
+          </div>
+          {onEditProfile && (
+            <button
+              onClick={onEditProfile}
+              className="btn btn-outline-volt"
+              style={{
+                fontSize: '0.785rem',
+                padding: '0.5rem 1rem',
+                borderRadius: 'var(--radius-full)',
+              }}
+            >
+              Add Measurements
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const height = user.height;
+  const weight = user.weight;
+  const hM = height / 100;
+  const bmi = user.bmi || Math.round((weight / (hM * hM)) * 10) / 10;
+
+  let category = 'OPTIMAL';
+  let categoryColor = 'var(--accent-volt)';
+  let percentage = 45;
 
   if (bmi < 18.5) {
-    category = 'LEAN / UNDERWEIGHT';
+    category = 'UNDERWEIGHT';
     categoryColor = '#38bdf8';
     percentage = Math.max(8, (bmi / 18.5) * 25);
   } else if (bmi < 25) {
-    category = 'OPTIMAL ATHLETIC BMI';
-    categoryColor = '#d4ff00';
+    category = 'OPTIMAL HEALTH';
+    categoryColor = 'var(--accent-volt)';
     percentage = 25 + ((bmi - 18.5) / (25 - 18.5)) * 25;
   } else if (bmi < 30) {
-    category = 'OVERWEIGHT THRESHOLD';
-    categoryColor = '#ff914d';
+    category = 'OVERWEIGHT';
+    categoryColor = '#f59e0b';
     percentage = 50 + ((bmi - 25) / (30 - 25)) * 25;
   } else {
-    category = 'HIGH ADIPOSE (OBESE)';
-    categoryColor = '#ff4365';
+    category = 'OBESE';
+    categoryColor = '#ef4444';
     percentage = Math.min(94, 75 + ((bmi - 30) / 10) * 20);
   }
 
-  // Target weight calculation (BMI 18.5 - 24.9)
   const minIdeal = Math.round(18.5 * hM * hM * 10) / 10;
   const maxIdeal = Math.round(24.9 * hM * hM * 10) / 10;
 
   return (
     <div className="glass-panel" style={{ padding: '1.5rem', position: 'relative' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
           <div style={{
-            width: '28px',
-            height: '28px',
+            width: '32px',
+            height: '32px',
             borderRadius: '8px',
             background: 'rgba(212, 255, 0, 0.12)',
             color: 'var(--accent-volt)',
@@ -47,13 +107,13 @@ export default function BmiGauge({ user, onEditProfile }) {
             alignItems: 'center',
             justifyContent: 'center',
           }}>
-            <HeartPulseIcon size={16} />
+            <HeartPulseIcon size={18} />
           </div>
           <div>
-            <span style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-dim)', fontWeight: '800', letterSpacing: '0.08em' }}>
+            <span style={{ fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--text-dim)', fontWeight: '700', letterSpacing: '0.06em' }}>
               Biometric Calibration
             </span>
-            <h4 style={{ fontSize: '1.05rem', color: '#fff', marginTop: '0.1rem' }}>
+            <h4 style={{ fontSize: '1rem', color: '#fff', marginTop: '0.1rem' }}>
               Body Mass Index (BMI)
             </h4>
           </div>
@@ -66,16 +126,14 @@ export default function BmiGauge({ user, onEditProfile }) {
               background: 'rgba(255, 255, 255, 0.05)',
               border: '1px solid var(--border-subtle)',
               color: 'var(--text-muted)',
-              fontSize: '0.725rem',
-              fontWeight: '700',
-              padding: '0.3rem 0.7rem',
+              fontSize: '0.75rem',
+              fontWeight: '600',
+              padding: '0.3rem 0.75rem',
               borderRadius: 'var(--radius-full)',
               cursor: 'pointer',
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
             }}
           >
-            Calibrate
+            Update
           </button>
         )}
       </div>
@@ -93,31 +151,31 @@ export default function BmiGauge({ user, onEditProfile }) {
         <div>
           <span style={{
             fontSize: '0.75rem',
-            fontWeight: '800',
+            fontWeight: '700',
             color: categoryColor,
-            background: `${categoryColor}18`,
-            padding: '0.2rem 0.6rem',
+            background: `${categoryColor}15`,
+            padding: '0.2rem 0.55rem',
             borderRadius: '4px',
-            border: `1px solid ${categoryColor}35`,
-            letterSpacing: '0.05em',
+            border: `1px solid ${categoryColor}30`,
+            letterSpacing: '0.04em',
             textTransform: 'uppercase',
           }}>
             {category}
           </span>
-          <div style={{ fontSize: '0.785rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
+          <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
             Current: <strong style={{ color: '#fff' }}>{height} cm</strong> • <strong style={{ color: '#fff' }}>{weight} kg</strong>
           </div>
         </div>
       </div>
 
-      {/* Visual CoreFit Bar Gauge */}
+      {/* Visual Bar Gauge */}
       <div style={{
         position: 'relative',
-        height: '8px',
-        borderRadius: '4px',
+        height: '6px',
+        borderRadius: '3px',
         background: 'rgba(255, 255, 255, 0.06)',
         overflow: 'hidden',
-        marginBottom: '0.5rem',
+        marginBottom: '0.4rem',
       }}>
         <div style={{
           position: 'absolute',
@@ -128,36 +186,36 @@ export default function BmiGauge({ user, onEditProfile }) {
           display: 'grid',
           gridTemplateColumns: '25% 25% 25% 25%',
         }}>
-          <div style={{ background: '#38bdf8' }} title="Lean (< 18.5)" />
-          <div style={{ background: '#d4ff00' }} title="Optimal (18.5 - 24.9)" />
-          <div style={{ background: '#ff914d' }} title="Overweight (25 - 29.9)" />
-          <div style={{ background: '#ff4365' }} title="Obese (30+)" />
+          <div style={{ background: '#38bdf8' }} title="Underweight (< 18.5)" />
+          <div style={{ background: '#10b981' }} title="Optimal (18.5 - 24.9)" />
+          <div style={{ background: '#f59e0b' }} title="Overweight (25 - 29.9)" />
+          <div style={{ background: '#ef4444' }} title="Obese (30+)" />
         </div>
       </div>
 
-      {/* Marker needle */}
-      <div style={{ position: 'relative', height: '14px', marginBottom: '0.75rem' }}>
+      {/* Needle */}
+      <div style={{ position: 'relative', height: '10px', marginBottom: '0.75rem' }}>
         <div style={{
           position: 'absolute',
           left: `${percentage}%`,
           transform: 'translateX(-50%)',
           width: 0,
           height: 0,
-          borderLeft: '5px solid transparent',
-          borderRight: '5px solid transparent',
-          borderBottom: '7px solid #fff',
+          borderLeft: '4px solid transparent',
+          borderRight: '4px solid transparent',
+          borderBottom: '6px solid #fff',
         }} />
       </div>
 
       <div style={{
         fontSize: '0.785rem',
         color: 'var(--text-muted)',
-        background: 'rgba(7, 10, 15, 0.7)',
+        background: 'rgba(255, 255, 255, 0.03)',
         padding: '0.65rem 0.85rem',
         borderRadius: 'var(--radius-sm)',
-        border: '1px solid rgba(255, 255, 255, 0.04)',
+        border: '1px solid var(--border-subtle)',
       }}>
-        Recommended target mass for <strong style={{ color: '#fff' }}>{height} cm</strong> athlete frame is <strong style={{ color: 'var(--accent-volt)' }}>{minIdeal} – {maxIdeal} kg</strong>.
+        Healthy target mass for <strong style={{ color: '#fff' }}>{height} cm</strong> is <strong style={{ color: 'var(--text-main)' }}>{minIdeal} – {maxIdeal} kg</strong>.
       </div>
     </div>
   );

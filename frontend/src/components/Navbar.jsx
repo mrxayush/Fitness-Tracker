@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { PlusIcon, ZapIcon } from './Icons';
+import { PlusIcon } from './Icons';
 
 export default function Navbar({ activePage, setActivePage, onOpenAddModal }) {
-  const { user, logout, isBackendLive } = useAuth();
+  const { user, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'activities', label: 'Workouts' },
     { id: 'recommendations', label: 'AI Protocols' },
-    { id: 'profile', label: 'Athlete Profile' },
+    { id: 'profile', label: 'Profile' },
   ];
 
   return (
@@ -18,166 +18,123 @@ export default function Navbar({ activePage, setActivePage, onOpenAddModal }) {
       position: 'sticky',
       top: 0,
       zIndex: 50,
-      background: 'rgba(7, 9, 14, 0.88)',
-      backdropFilter: 'blur(20px)',
+      background: 'rgba(9, 11, 16, 0.92)',
+      backdropFilter: 'blur(16px)',
       borderBottom: '1px solid var(--border-subtle)',
     }}>
       <div className="container" style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        height: '76px',
+        height: '64px',
       }}>
-        {/* CoreFit Brand Identity */}
+        {/* Brand */}
         <div 
           onClick={() => setActivePage('dashboard')}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer' }}
         >
           <div style={{
-            width: '42px',
-            height: '42px',
-            borderRadius: '12px',
+            width: '32px',
+            height: '32px',
+            borderRadius: '8px',
             background: 'var(--accent-volt)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 0 20px rgba(212, 255, 0, 0.35)',
-            transform: 'rotate(-3deg)',
-            transition: 'transform 0.2s',
+            color: '#090b10',
           }}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#05070a" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
             </svg>
           </div>
-          <div>
-            <div style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: '1.45rem',
-              fontWeight: '800',
-              letterSpacing: '-0.04em',
-              color: '#ffffff',
-              lineHeight: 1,
-            }}>
-              CORE<span style={{ color: 'var(--accent-volt)' }}>FIT</span>
-            </div>
-            <div style={{
-              fontSize: '0.625rem',
-              fontWeight: '700',
-              color: 'var(--text-dim)',
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
-              marginTop: '0.15rem',
-            }}>
-              Performance Studio
-            </div>
+          <div style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: '1.25rem',
+            fontWeight: '700',
+            letterSpacing: '-0.02em',
+            color: '#ffffff',
+          }}>
+            CoreFit
           </div>
         </div>
 
         {/* Desktop Navigation Links */}
-        <nav style={{ display: 'none', gap: '0.35rem', alignItems: 'center' }} className="desktop-nav">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setActivePage(item.id)}
-              style={{
-                background: activePage === item.id ? 'var(--accent-volt-subtle)' : 'transparent',
-                color: activePage === item.id ? 'var(--accent-volt)' : 'var(--text-muted)',
-                border: activePage === item.id ? '1px solid var(--accent-volt-border)' : '1px solid transparent',
-                padding: '0.55rem 1.15rem',
-                borderRadius: 'var(--radius-full)',
-                fontWeight: '700',
-                fontSize: '0.85rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
-                cursor: 'pointer',
-                transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-              }}
-            >
-              {item.label}
-            </button>
-          ))}
+        <nav style={{ display: 'none', gap: '0.25rem', alignItems: 'center' }} className="desktop-nav">
+          {navItems.map((item) => {
+            const isActive = activePage === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActivePage(item.id)}
+                style={{
+                  background: isActive ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
+                  color: isActive ? '#ffffff' : 'var(--text-muted)',
+                  border: 'none',
+                  padding: '0.5rem 0.9rem',
+                  borderRadius: 'var(--radius-sm)',
+                  fontWeight: '600',
+                  fontSize: '0.875rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </nav>
 
-        {/* Right Section: Status, Quick Log, Profile */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          {/* Live Spring Boot Backend Indicator */}
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.45rem',
-            padding: '0.3rem 0.75rem',
-            borderRadius: '9999px',
-            fontSize: '0.725rem',
-            fontWeight: '700',
-            letterSpacing: '0.04em',
-            textTransform: 'uppercase',
-            background: isBackendLive ? 'rgba(212, 255, 0, 0.1)' : 'rgba(245, 158, 11, 0.12)',
-            border: isBackendLive ? '1px solid var(--accent-volt-border)' : '1px solid rgba(245, 158, 11, 0.3)',
-            color: isBackendLive ? 'var(--accent-volt)' : '#fbbf24',
-          }} title={isBackendLive ? 'Connected live to Spring Boot REST API (Port 8080)' : 'Running in offline preview demo mode'}>
-            <span style={{
-              width: '7px',
-              height: '7px',
-              borderRadius: '50%',
-              backgroundColor: isBackendLive ? 'var(--accent-volt)' : '#f59e0b',
-              boxShadow: isBackendLive ? '0 0 10px #d4ff00' : 'none',
-              display: 'inline-block',
-            }} />
-            <span style={{ display: 'none' }} className="status-label">
-              {isBackendLive ? 'Spring Boot 8080' : 'Demo Mode'}
-            </span>
-            <span className="status-short">
-              {isBackendLive ? 'Live API' : 'Demo'}
-            </span>
-          </div>
-
-          {/* Quick Log Button in Navbar */}
+        {/* Right Section: Add Workout, Profile, Logout */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           {user && (
             <button
               onClick={onOpenAddModal}
               className="btn btn-volt btn-sm quick-log-nav"
-              style={{ display: 'none' }}
+              style={{
+                display: 'none',
+                padding: '0.45rem 0.9rem',
+                fontSize: '0.8125rem',
+              }}
             >
-              <PlusIcon size={16} />
-              <span>Log Session</span>
+              <PlusIcon size={14} />
+              <span>Log Workout</span>
             </button>
           )}
 
           {user && (
-            <div style={{ display: 'none', alignItems: 'center', gap: '0.65rem' }} className="user-section">
-              <div 
+            <div style={{ display: 'none', alignItems: 'center', gap: '0.5rem' }} className="user-section">
+              <button 
                 onClick={() => setActivePage('profile')}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '0.55rem',
+                  gap: '0.5rem',
                   cursor: 'pointer',
-                  padding: '0.35rem 0.75rem',
-                  borderRadius: 'var(--radius-full)',
-                  background: 'rgba(255, 255, 255, 0.05)',
+                  padding: '0.35rem 0.65rem',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'rgba(255, 255, 255, 0.04)',
                   border: '1px solid var(--border-subtle)',
-                  transition: 'border-color 0.2s',
+                  color: 'var(--text-main)',
                 }}
               >
                 <div style={{
-                  width: '30px',
-                  height: '30px',
+                  width: '24px',
+                  height: '24px',
                   borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #1e293b, #0f172a)',
-                  border: '1px solid var(--accent-volt-border)',
-                  color: 'var(--accent-volt)',
+                  background: 'var(--accent-volt)',
+                  color: '#07090e',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '0.8rem',
-                  fontWeight: '800',
+                  fontSize: '0.75rem',
+                  fontWeight: '700',
                 }}>
-                  {user.name ? user.name.charAt(0).toUpperCase() : 'A'}
+                  {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
                 </div>
-                <span style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-main)' }}>
-                  {user.name?.split(' ')[0] || 'Athlete'}
+                <span style={{ fontSize: '0.8125rem', fontWeight: '500' }}>
+                  {user.name?.split(' ')[0] || user.email?.split('@')[0]}
                 </span>
-              </div>
+              </button>
 
               <button
                 onClick={logout}
@@ -185,26 +142,26 @@ export default function Navbar({ activePage, setActivePage, onOpenAddModal }) {
                 style={{
                   background: 'rgba(255, 255, 255, 0.04)',
                   border: '1px solid var(--border-subtle)',
-                  borderRadius: '50%',
-                  width: '34px',
-                  height: '34px',
-                  color: 'var(--text-dim)',
+                  borderRadius: 'var(--radius-sm)',
+                  width: '32px',
+                  height: '32px',
+                  color: 'var(--text-muted)',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  transition: 'all 0.2s',
+                  transition: 'all 0.15s ease',
                 }}
                 onMouseOver={(e) => {
-                  e.currentTarget.style.color = '#ff4365';
-                  e.currentTarget.style.borderColor = 'rgba(255, 67, 101, 0.4)';
+                  e.currentTarget.style.color = '#ef4444';
+                  e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.3)';
                 }}
                 onMouseOut={(e) => {
-                  e.currentTarget.style.color = 'var(--text-dim)';
+                  e.currentTarget.style.color = 'var(--text-muted)';
                   e.currentTarget.style.borderColor = 'var(--border-subtle)';
                 }}
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                   <polyline points="16 17 21 12 16 7" />
                   <line x1="21" y1="12" x2="9" y2="12" />
@@ -213,7 +170,7 @@ export default function Navbar({ activePage, setActivePage, onOpenAddModal }) {
             </div>
           )}
 
-          {/* Mobile hamburger menu button */}
+          {/* Mobile menu button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="mobile-toggle"
@@ -221,15 +178,15 @@ export default function Navbar({ activePage, setActivePage, onOpenAddModal }) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              background: 'rgba(255, 255, 255, 0.06)',
+              background: 'rgba(255, 255, 255, 0.05)',
               border: '1px solid var(--border-subtle)',
               borderRadius: 'var(--radius-sm)',
               color: 'var(--text-main)',
-              padding: '0.55rem',
+              padding: '0.5rem',
               cursor: 'pointer',
             }}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               {mobileMenuOpen ? (
                 <>
                   <line x1="18" y1="6" x2="6" y2="18" />
@@ -252,11 +209,10 @@ export default function Navbar({ activePage, setActivePage, onOpenAddModal }) {
         <div style={{
           background: 'var(--bg-secondary)',
           borderBottom: '1px solid var(--border-medium)',
-          padding: '1.25rem',
+          padding: '1rem',
           display: 'flex',
           flexDirection: 'column',
-          gap: '0.65rem',
-          animation: 'fadeIn 0.2s ease-out',
+          gap: '0.5rem',
         }}>
           {navItems.map((item) => (
             <button
@@ -267,15 +223,13 @@ export default function Navbar({ activePage, setActivePage, onOpenAddModal }) {
               }}
               style={{
                 textAlign: 'left',
-                padding: '0.85rem 1.15rem',
+                padding: '0.75rem 1rem',
                 borderRadius: 'var(--radius-sm)',
-                background: activePage === item.id ? 'var(--accent-volt-subtle)' : 'transparent',
-                color: activePage === item.id ? 'var(--accent-volt)' : 'var(--text-main)',
-                border: activePage === item.id ? '1px solid var(--accent-volt-border)' : 'none',
-                fontWeight: '700',
+                background: activePage === item.id ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
+                color: activePage === item.id ? '#ffffff' : 'var(--text-muted)',
+                border: 'none',
+                fontWeight: '600',
                 fontSize: '0.9rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
                 cursor: 'pointer',
               }}
             >
@@ -290,9 +244,9 @@ export default function Navbar({ activePage, setActivePage, onOpenAddModal }) {
                   setMobileMenuOpen(false);
                 }}
                 className="btn btn-volt"
-                style={{ width: '100%', marginTop: '0.5rem' }}
+                style={{ width: '100%', marginTop: '0.5rem', padding: '0.7rem' }}
               >
-                <PlusIcon size={16} /> Log Session
+                <PlusIcon size={16} /> Log Workout
               </button>
               <button
                 onClick={() => {
@@ -301,12 +255,12 @@ export default function Navbar({ activePage, setActivePage, onOpenAddModal }) {
                 }}
                 style={{
                   textAlign: 'left',
-                  padding: '0.75rem 1.15rem',
+                  padding: '0.75rem 1rem',
                   borderRadius: 'var(--radius-sm)',
-                  background: 'rgba(255, 67, 101, 0.1)',
-                  color: '#ff859d',
+                  background: 'rgba(239, 68, 68, 0.1)',
+                  color: '#f87171',
                   border: 'none',
-                  fontWeight: '700',
+                  fontWeight: '600',
                   cursor: 'pointer',
                   marginTop: '0.25rem',
                 }}
@@ -319,13 +273,11 @@ export default function Navbar({ activePage, setActivePage, onOpenAddModal }) {
       )}
 
       <style>{`
-        @media (min-width: 900px) {
+        @media (min-width: 768px) {
           .desktop-nav { display: flex !important; }
           .quick-log-nav { display: inline-flex !important; }
           .user-section { display: flex !important; }
           .mobile-toggle { display: none !important; }
-          .status-label { display: inline !important; }
-          .status-short { display: none !important; }
         }
       `}</style>
     </header>

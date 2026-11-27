@@ -1,44 +1,42 @@
 :root {
-  --font-display: 'Syne', sans-serif;
-  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* CoreFit Signature Obsidian & Electric Volt Palette */
-  --bg-primary: #07090e;
-  --bg-secondary: #0d1118;
-  --bg-card: rgba(14, 19, 28, 0.82);
-  --bg-card-hover: rgba(20, 27, 39, 0.92);
-  --bg-card-active: rgba(25, 34, 48, 0.95);
-  --bg-input: #121824;
+  /* Premium Obsidian & Titanium Slate Palette (Linear / Stripe / Whoop inspired) */
+  --bg-primary: #090b10;
+  --bg-secondary: #0f131a;
+  --bg-card: #121824;
+  --bg-card-hover: #161e2e;
+  --bg-card-active: #1a2436;
+  --bg-input: #0c1017;
 
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --border-medium: rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-medium: rgba(255, 255, 255, 0.12);
 
-  /* CoreFit Signature Accents */
+  /* Precise Accents */
   --accent-volt: #d4ff00;
-  --accent-volt-hover: #bbf000;
-  --accent-volt-glow: 0 0 25px rgba(212, 255, 0, 0.35);
-  --accent-volt-subtle: rgba(212, 255, 0, 0.12);
-  --accent-volt-border: rgba(212, 255, 0, 0.35);
+  --accent-volt-hover: #c4ee00;
+  --accent-volt-subtle: rgba(212, 255, 0, 0.08);
+  --accent-volt-border: rgba(212, 255, 0, 0.25);
 
   --accent-cyan: #06b6d4;
   --accent-emerald: #10b981;
-  --accent-rose: #ff4365;
-  --accent-orange: #ff7828;
-  --accent-violet: #a855f7;
+  --accent-rose: #ef4444;
+  --accent-orange: #f97316;
+  --accent-violet: #8b5cf6;
   --accent-blue: #3b82f6;
 
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --text-dim: #64748b;
+  --text-main: #f3f4f6;
+  --text-muted: #9ca3af;
+  --text-dim: #6b7280;
 
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
   --radius-full: 9999px;
 
-  --shadow-card: 0 16px 36px -8px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.4);
-  --shadow-volt: 0 8px 24px -4px rgba(212, 255, 0, 0.3);
+  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.2);
 }
 
 * {
@@ -54,80 +52,66 @@ body {
   min-height: 100vh;
   line-height: 1.5;
   overflow-x: hidden;
-  background-image:
-    radial-gradient(circle at 10% 10%, rgba(212, 255, 0, 0.05) 0%, transparent 40%),
-    radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.06) 0%, transparent 40%),
-    radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.04) 0%, transparent 50%);
-  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: #fff;
 }
 
-/* Glass Panels with CoreFit Luxury Touch */
+/* Polished Cards */
 .glass-panel {
   background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .glass-panel:hover {
   border-color: var(--border-medium);
-  background: var(--bg-card-hover);
-  transform: translateY(-2px);
 }
 
 .glass-panel-static {
   background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
 }
 
-/* CoreFit Action Buttons */
+/* Action Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.55rem;
-  padding: 0.75rem 1.4rem;
-  font-size: 0.925rem;
-  font-weight: 700;
-  border-radius: var(--radius-full);
+  gap: 0.5rem;
+  padding: 0.6rem 1.15rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.15s ease;
   border: 1px solid transparent;
   outline: none;
   font-family: var(--font-body);
   text-decoration: none;
-  letter-spacing: -0.01em;
 }
 
 /* Signature Volt Button */
 .btn-volt {
   background: var(--accent-volt);
-  color: #05070a;
-  box-shadow: var(--shadow-volt);
+  color: #07090e;
 }
 
 .btn-volt:hover {
   background: var(--accent-volt-hover);
-  box-shadow: 0 10px 30px rgba(212, 255, 0, 0.45);
-  transform: translateY(-2px) scale(1.02);
 }
 
 .btn-volt:active {
-  transform: translateY(0) scale(0.98);
+  transform: translateY(1px);
 }
 
 .btn-outline-volt {
@@ -148,130 +132,127 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.08);
   border-color: var(--border-medium);
   color: #fff;
 }
 
 .btn-danger {
-  background: rgba(255, 67, 101, 0.15);
-  color: #ff859d;
-  border-color: rgba(255, 67, 101, 0.3);
+  background: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.25);
 }
 
 .btn-danger:hover {
-  background: #ff4365;
+  background: #ef4444;
   color: #fff;
 }
 
 .btn-sm {
-  padding: 0.45rem 0.9rem;
-  font-size: 0.825rem;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8125rem;
 }
 
-/* CoreFit Form Controls */
+/* Form Controls */
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  margin-bottom: 1.15rem;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
 }
 
 .form-label {
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--text-muted);
 }
 
 .form-input, .form-select, .form-textarea {
   width: 100%;
-  padding: 0.75rem 1.05rem;
+  padding: 0.65rem 0.85rem;
   background-color: var(--bg-input);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-medium);
   border-radius: var(--radius-sm);
   color: var(--text-main);
-  font-size: 0.95rem;
+  font-size: 0.875rem;
   font-family: inherit;
-  transition: all 0.2s;
+  transition: border-color 0.15s ease;
   outline: none;
 }
 
 .form-input:focus, .form-select:focus, .form-textarea:focus {
   border-color: var(--accent-volt);
-  box-shadow: 0 0 0 3px rgba(212, 255, 0, 0.18);
-  background-color: #171f2e;
+  box-shadow: 0 0 0 1px var(--accent-volt);
 }
 
-/* CoreFit Discipline & Tag Badges */
+/* Discipline & Tag Badges */
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.75rem;
-  border-radius: var(--radius-full);
-  font-size: 0.725rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 
 .badge-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   display: inline-block;
 }
 
-.badge-running { background: rgba(255, 120, 40, 0.12); color: #ff914d; border: 1px solid rgba(255, 120, 40, 0.3); }
-.badge-running .badge-dot { background: #ff7828; }
+.badge-running { background: rgba(249, 115, 22, 0.1); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.25); }
+.badge-running .badge-dot { background: #f97316; }
 
-.badge-cycling { background: rgba(6, 182, 212, 0.12); color: #38e1fc; border: 1px solid rgba(6, 182, 212, 0.3); }
+.badge-cycling { background: rgba(6, 182, 212, 0.1); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.25); }
 .badge-cycling .badge-dot { background: #06b6d4; }
 
-.badge-swimming { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+.badge-swimming { background: rgba(59, 130, 246, 0.1); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.25); }
 .badge-swimming .badge-dot { background: #3b82f6; }
 
-.badge-weightlifting { background: rgba(212, 255, 0, 0.12); color: #d4ff00; border: 1px solid rgba(212, 255, 0, 0.35); }
+.badge-weightlifting { background: rgba(212, 255, 0, 0.1); color: #d4ff00; border: 1px solid rgba(212, 255, 0, 0.25); }
 .badge-weightlifting .badge-dot { background: #d4ff00; }
 
-.badge-yoga { background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+.badge-yoga { background: rgba(168, 85, 247, 0.1); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.25); }
 .badge-yoga .badge-dot { background: #a855f7; }
 
-.badge-walking { background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+.badge-walking { background: rgba(16, 185, 129, 0.1); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25); }
 .badge-walking .badge-dot { background: #10b981; }
 
-.badge-cardio { background: rgba(255, 67, 101, 0.12); color: #ff859d; border: 1px solid rgba(255, 67, 101, 0.3); }
-.badge-cardio .badge-dot { background: #ff4365; }
+.badge-cardio { background: rgba(244, 63, 94, 0.1); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.25); }
+.badge-cardio .badge-dot { background: #f43f5e; }
 
-.badge-hiit { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+.badge-hiit { background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.25); }
 .badge-hiit .badge-dot { background: #ef4444; }
 
 /* Modal Overlay */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(5, 8, 13, 0.82);
-  backdrop-filter: blur(14px);
+  background-color: rgba(5, 7, 10, 0.85);
+  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 100;
   padding: 1.25rem;
-  animation: fadeIn 0.2s ease-out;
+  animation: fadeIn 0.15s ease-out;
 }
 
 .modal-content {
   background: var(--bg-secondary);
   border: 1px solid var(--border-medium);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   width: 100%;
-  max-width: 560px;
+  max-width: 520px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8);
-  animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6);
+  animation: slideUp 0.2s ease-out;
 }
 
 @keyframes fadeIn {
@@ -280,34 +261,34 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 /* Layout Container */
 .container {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1160px;
   margin: 0 auto;
-  padding: 0 1.5rem;
-}
-
-/* Utility Animations */
-.animate-fade-in {
-  animation: fadeIn 0.3s ease-in-out;
+  padding: 0 1.25rem;
 }
 
 /* Custom Scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: var(--bg-primary);
 }
 ::-webkit-scrollbar-thumb {
   background: #1f2937;
-  border-radius: 4px;
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #374151;

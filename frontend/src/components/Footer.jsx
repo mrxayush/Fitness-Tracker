@@ -1,41 +1,45 @@
 import React from 'react';
+import { API_BASE_URL } from '../api/apiService';
 
 export default function Footer() {
+  const backendBase = API_BASE_URL.replace(/\/api$/, '');
+  const swaggerUrl = backendBase ? `${backendBase}/swagger-ui.html` : '/swagger-ui.html';
+
   return (
     <footer style={{
       marginTop: 'auto',
       borderTop: '1px solid var(--border-subtle)',
-      background: 'rgba(7, 9, 14, 0.98)',
-      padding: '2.5rem 0',
+      background: 'rgba(9, 11, 16, 0.98)',
+      padding: '2rem 0',
       color: 'var(--text-dim)',
-      fontSize: '0.85rem',
+      fontSize: '0.8125rem',
     }}>
       <div className="container" style={{
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: '1.5rem',
+        gap: '1.25rem',
       }}>
         <div>
           <div style={{
             fontFamily: 'var(--font-display)',
-            fontSize: '1.25rem',
-            fontWeight: '800',
-            letterSpacing: '-0.03em',
+            fontSize: '1.1rem',
+            fontWeight: '700',
+            letterSpacing: '-0.02em',
             color: '#fff',
           }}>
-            CORE<span style={{ color: 'var(--accent-volt)' }}>FIT</span>
+            CoreFit
           </div>
-          <p style={{ margin: '0.25rem 0 0 0', color: 'var(--text-dim)', fontSize: '0.8rem' }}>
-            High-Performance Fitness Tracker • Inspired by Phenomenon Studio & EmbarkX Course
+          <p style={{ margin: '0.2rem 0 0 0', color: 'var(--text-dim)', fontSize: '0.75rem' }}>
+            Production Fitness Tracking & Biometric SaaS Platform
           </p>
         </div>
 
-        {/* Developer Endpoints */}
-        <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
+        {/* API documentation link */}
+        <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center' }}>
           <a
-            href="http://localhost:8080/swagger-ui/index.html"
+            href={swaggerUrl}
             target="_blank"
             rel="noopener noreferrer"
             style={{
@@ -44,65 +48,24 @@ export default function Footer() {
               display: 'flex',
               alignItems: 'center',
               gap: '0.35rem',
-              fontWeight: '600',
-              fontSize: '0.825rem',
-              transition: 'color 0.2s',
+              fontWeight: '500',
+              fontSize: '0.8125rem',
+              transition: 'color 0.15s ease',
             }}
-            onMouseOver={(e) => e.currentTarget.style.color = 'var(--accent-volt)'}
+            onMouseOver={(e) => e.currentTarget.style.color = '#fff'}
             onMouseOut={(e) => e.currentTarget.style.color = 'var(--text-muted)'}
           >
-            <span>Swagger OpenAPI UI</span>
+            <span>API Documentation</span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
               <polyline points="15 3 21 3 21 9" />
               <line x1="10" y1="14" x2="21" y2="3" />
             </svg>
           </a>
-
-          <a
-            href="http://localhost:8080/h2-console"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              color: 'var(--text-muted)',
-              textDecoration: 'none',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              fontWeight: '600',
-              fontSize: '0.825rem',
-              transition: 'color 0.2s',
-            }}
-            onMouseOver={(e) => e.currentTarget.style.color = 'var(--accent-volt)'}
-            onMouseOut={(e) => e.currentTarget.style.color = 'var(--text-muted)'}
-          >
-            <span>H2 Database Console</span>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-              <polyline points="15 3 21 3 21 9" />
-              <line x1="10" y1="14" x2="21" y2="3" />
-            </svg>
-          </a>
-        </div>
-
-        {/* Tech Badges */}
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          {['Spring Boot 3.4', 'JWT Auth', 'Hibernate', 'React 18', 'Vite', 'Docker'].map((tech) => (
-            <span
-              key={tech}
-              style={{
-                fontSize: '0.7rem',
-                fontWeight: '700',
-                padding: '0.2rem 0.55rem',
-                borderRadius: '4px',
-                background: 'rgba(255, 255, 255, 0.04)',
-                border: '1px solid var(--border-subtle)',
-                color: 'var(--text-dim)',
-              }}
-            >
-              {tech}
-            </span>
-          ))}
+          <span style={{ color: 'var(--border-medium)' }}>•</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
+            © {new Date().getFullYear()} CoreFit Inc. All rights reserved.
+          </span>
         </div>
       </div>
     </footer>

@@ -3,7 +3,8 @@ import { PlusIcon } from '../components/Icons';
 import ActivityCard from '../components/ActivityCard';
 
 export default function ActivitiesPage({
-  activities,
+  activities = [],
+  loading = false,
   onOpenAddModal,
   onEditActivity,
   onDeleteActivity,
@@ -44,77 +45,75 @@ export default function ActivitiesPage({
   }, [activities, selectedType, searchQuery, sortBy]);
 
   return (
-    <div style={{ padding: '2.5rem 0' }}>
+    <div style={{ padding: '2rem 0' }}>
       {/* Header */}
       <div style={{
         display: 'flex',
         flexWrap: 'wrap',
-        alignItems: 'flex-end',
+        alignItems: 'center',
         justifyContent: 'space-between',
         gap: '1.25rem',
-        marginBottom: '2rem',
+        marginBottom: '1.75rem',
       }}>
         <div>
-          <span style={{
-            fontSize: '0.725rem',
-            fontWeight: '800',
-            letterSpacing: '0.08em',
-            color: 'var(--accent-volt)',
-            textTransform: 'uppercase',
-          }}>
-            Training Log Book
-          </span>
           <h1 style={{
             fontFamily: 'var(--font-display)',
-            fontSize: '2.4rem',
-            fontWeight: '800',
+            fontSize: '1.875rem',
+            fontWeight: '700',
+            letterSpacing: '-0.02em',
             color: '#fff',
-            marginTop: '0.2rem',
           }}>
-            WORKOUT SESSIONS
+            Workout Log
           </h1>
-          <p style={{ color: 'var(--text-dim)', fontSize: '0.925rem' }}>
-            Filter by athletic discipline, search notes, and manage recorded sessions
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: '0.2rem' }}>
+            {activities.length > 0 ? `Total of ${activities.length} sessions logged in your database` : 'Your complete workout history'}
           </p>
         </div>
 
         <button onClick={onOpenAddModal} className="btn btn-volt">
-          <PlusIcon size={18} />
-          <span>Record Workout</span>
+          <PlusIcon size={16} />
+          <span>Log Workout</span>
         </button>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="glass-panel" style={{ padding: '1.4rem', marginBottom: '1.75rem' }}>
-        {/* Search & Sort Controls */}
+      <div className="glass-panel" style={{ padding: '1.25rem', marginBottom: '1.5rem' }}>
         <div style={{
           display: 'flex',
           flexWrap: 'wrap',
-          gap: '1rem',
+          gap: '0.75rem',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginBottom: '1.15rem',
+          marginBottom: '1rem',
         }}>
           {/* Search Input */}
-          <div style={{ flex: '1 1 240px', maxWidth: '420px', position: 'relative' }}>
+          <div style={{ flex: '1 1 240px', maxWidth: '380px', position: 'relative' }}>
             <input
               type="text"
-              placeholder="Search by notes or workout type..."
+              placeholder="Search by notes or discipline..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="form-input"
-              style={{ paddingLeft: '2.35rem' }}
+              style={{
+                width: '100%',
+                padding: '0.6rem 0.85rem 0.6rem 2.25rem',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid var(--border-medium)',
+                background: 'var(--bg-input)',
+                color: '#fff',
+                fontSize: '0.875rem',
+              }}
             />
             <svg
-              width="16"
-              height="16"
+              width="15"
+              height="15"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
               style={{
                 position: 'absolute',
-                left: '0.85rem',
+                left: '0.75rem',
                 top: '50%',
                 transform: 'translateY(-50%)',
                 color: 'var(--text-dim)',
@@ -126,15 +125,22 @@ export default function ActivitiesPage({
           </div>
 
           {/* Sort Dropdown */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            <label style={{ fontSize: '0.8rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)' }}>
-              Sort by:
-            </label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <span style={{ fontSize: '0.75rem', fontWeight: '600', color: 'var(--text-muted)' }}>
+              Sort:
+            </span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               className="form-select"
-              style={{ width: 'auto', padding: '0.55rem 0.95rem' }}
+              style={{
+                padding: '0.5rem 0.85rem',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid var(--border-medium)',
+                background: 'var(--bg-input)',
+                color: '#fff',
+                fontSize: '0.8125rem',
+              }}
             >
               <option value="date-desc">Newest First</option>
               <option value="date-asc">Oldest First</option>
@@ -145,49 +151,60 @@ export default function ActivitiesPage({
         </div>
 
         {/* Activity Type Filter Pills */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-          {activityTypes.map((type) => (
-            <button
-              key={type}
-              onClick={() => setSelectedType(type)}
-              style={{
-                padding: '0.4rem 0.95rem',
-                borderRadius: 'var(--radius-full)',
-                fontSize: '0.785rem',
-                fontWeight: '700',
-                letterSpacing: '0.03em',
-                cursor: 'pointer',
-                transition: 'all 0.18s ease',
-                border: selectedType === type ? '1px solid var(--accent-volt)' : '1px solid var(--border-subtle)',
-                background: selectedType === type ? 'var(--accent-volt-subtle)' : 'rgba(255, 255, 255, 0.03)',
-                color: selectedType === type ? 'var(--accent-volt)' : 'var(--text-muted)',
-              }}
-            >
-              {type === 'ALL' ? 'All Disciplines' : type}
-            </button>
-          ))}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+          {activityTypes.map((type) => {
+            const isSelected = selectedType === type;
+            return (
+              <button
+                key={type}
+                onClick={() => setSelectedType(type)}
+                style={{
+                  padding: '0.35rem 0.85rem',
+                  borderRadius: 'var(--radius-sm)',
+                  fontSize: '0.75rem',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  border: isSelected ? '1px solid var(--accent-volt)' : '1px solid var(--border-subtle)',
+                  background: isSelected ? 'var(--accent-volt-subtle)' : 'rgba(255, 255, 255, 0.03)',
+                  color: isSelected ? 'var(--accent-volt)' : 'var(--text-muted)',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                {type === 'ALL' ? 'All' : type}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Activities Grid */}
-      {filteredActivities.length === 0 ? (
-        <div className="glass-panel" style={{ padding: '4rem 1.5rem', textAlign: 'center' }}>
-          <div style={{ fontSize: '3rem', marginBottom: '0.75rem' }}>🔍</div>
-          <h3 style={{ color: '#fff', marginBottom: '0.4rem' }}>No training sessions match</h3>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
-            {searchQuery || selectedType !== 'ALL'
-              ? 'Try adjusting your search criteria or discipline filter.'
-              : 'You have not logged any workouts yet.'}
+      {loading ? (
+        <div className="glass-panel" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+          Loading your workout history...
+        </div>
+      ) : filteredActivities.length === 0 ? (
+        <div className="glass-panel" style={{
+          padding: '3.5rem 1.5rem',
+          textAlign: 'center',
+          border: '1px dashed var(--border-medium)',
+        }}>
+          <h3 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: '600', marginBottom: '0.35rem' }}>
+            {activities.length === 0 ? 'No workouts recorded yet' : 'No matching workouts found'}
+          </h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '1.5rem', maxWidth: '380px', margin: '0 auto 1.5rem' }}>
+            {activities.length === 0
+              ? 'Start logging your workouts to calculate active calories, analyze progress, and view history.'
+              : 'Try clearing your search query or discipline filter to see more sessions.'}
           </p>
           <button onClick={onOpenAddModal} className="btn btn-volt btn-sm">
-            <PlusIcon size={16} /> Log Workout
+            <PlusIcon size={15} /> Log Workout
           </button>
         </div>
       ) : (
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-          gap: '1.4rem',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+          gap: '1.25rem',
         }}>
           {filteredActivities.map((activity) => (
             <ActivityCard
