@@ -1,8 +1,21 @@
-# FitPulse - Full-Stack Fitness Tracker
+# CoreFit - Modern High-Performance Fitness Tracker
 
-A production-grade, end-to-end Fitness Tracker application based on the course **"[DAY 40-74] Spring Boot 4 Project Course | Build Fitness Tracker with Spring Security, JWT & Docker"** by **EmbarkX (Faisal Memon)**.
+A production-grade, end-to-end Fitness Tracker application combining:
+- **Backend Architecture:** Full-stack Spring Boot 4 REST API with Spring Security & JWT authorization based on the course **"[DAY 40-74] Spring Boot 4 Project Course | Build Fitness Tracker with Spring Security, JWT & Docker"** by **EmbarkX (Faisal Memon)**.
+- **Frontend UI/UX:** High-performance, luxury athletic design inspired by **[CoreFit – Modern Fitness Website Design by Phenomenon Studio (Dribbble)](https://dribbble.com/shots/26048569-CoreFit-Modern-Fitness-Website-Design)**.
 
-Featuring a robust **Spring Boot 3/4** REST API backend with Spring Security & JWT authorization, paired with a simple, modern, fully responsive **React** frontend dashboard.
+---
+
+## 🎨 UI/UX Redesign Highlights (Inspired by CoreFit on Dribbble)
+- **Obsidian & Electric Volt Visual Identity:** High-contrast luxury fitness palette with deep carbon backdrops (`#07090e`), crisp hairline borders, and energetic **Electric Volt** (`#d4ff00`) accents.
+- **Athletic Typography Hierarchy:** Modern display typography pairing (`Syne` + `Plus Jakarta Sans`) with uppercase athletic tags.
+- **Bento Grid & KPI Dashboard:**
+  - High-impact metrics: Total Volume, Active Caloric Burn, Time in Motion, Distance Covered.
+  - **Weekly Target Milestone Meter:** Visual progress bar tracking weekly session consistency.
+  - **Biometric Calibration Gauge:** Real-time Body Mass Index (BMI) meter with needle indicator and healthy mass range for athlete frame.
+- **Training Disciplines & Classes:** Support for Running, Cycling, Swimming, Strength/Weightlifting, Yoga, Pilates, Cardio, and HIIT.
+- **AI Performance & Recovery Protocols:** Dynamic coaching insights categorized by Hydration Strategy, Fuel & Nutrition, Recovery & Sleep, and Workout Progression.
+- **Modern Workout Modal:** Discipline selector grid, quick duration presets (+15m, +30m, +45m, +60m), and live calorie burn calculation.
 
 ---
 
