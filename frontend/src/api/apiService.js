@@ -1,5 +1,7 @@
 // Base API client and services connecting to Spring Boot backend
-const API_BASE_URL = '/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL 
+  ? `${import.meta.env.VITE_API_BASE_URL}/api`
+  : '/api';
 
 // Helper to retrieve token
 export const getToken = () => localStorage.getItem('fitpulse_token');
@@ -51,7 +53,7 @@ export async function checkBackendHealth() {
   } catch (e) {
     // try checking base API
     try {
-      const res = await fetch(`/v3/api-docs`);
+      const res = await fetch(`${API_BASE_URL.replace('/api', '')}/v3/api-docs`);
       return res.ok;
     } catch {
       return false;
