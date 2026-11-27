@@ -1,7 +1,9 @@
 // Base API client and services connecting to Spring Boot backend
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL 
-  ? `${import.meta.env.VITE_API_BASE_URL}/api`
-  : '/api';
+const rawBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+const normalizedBase = rawBaseUrl
+  ? (rawBaseUrl.startsWith('http://') || rawBaseUrl.startsWith('https://') ? rawBaseUrl : `https://${rawBaseUrl}`).replace(/\/+$/, '')
+  : '';
+const API_BASE_URL = normalizedBase ? `${normalizedBase}/api` : '/api';
 
 // Helper to retrieve token
 export const getToken = () => localStorage.getItem('fitpulse_token');
